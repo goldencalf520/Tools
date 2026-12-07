@@ -1,6 +1,15 @@
-# 小红书工具库
+# 金牛工作台
 
-一个可部署到 Vercel 的中文工具目录。主站采用原生 HTML、CSS 与 JavaScript，工具清单由 `public/data/tools.json` 管理；浏览器端工具直接作为静态资源运行，需要独立服务的项目则保留源码并明确标注边界。
+一个可部署到 Vercel 的中文创作工具工作台。主站采用原生 HTML、CSS 与 JavaScript，工具清单由 `public/data/tools.json` 管理；浏览器端工具直接作为静态资源运行，需要独立服务的项目则保留源码并明确标注边界。
+
+## 页面结构
+
+- `/`：金牛工作台 landing 首页，介绍工作台并进入工具目录。
+- `/tools/`：完整工具目录，支持搜索、分类、收藏和最近使用。
+- `/tools/<slug>/`：工具运行入口或独立服务说明页。
+- `integrations/`：需要单独构建或运行的工具源码，不作为主站静态页面发布。
+
+整体采用石白、墨绿和克制金色的明亮主题。浏览器内工具保留各自原来的界面风格，外层导航和说明页统一使用工作台主题。
 
 ## 当前工具
 
@@ -29,7 +38,8 @@ npm run build
 
 ```bash
 python3 -m http.server 4173 --directory public
-# 然后打开 http://localhost:4173
+# 首页 http://localhost:4173
+# 工具目录 http://localhost:4173/tools/
 ```
 
 ## 部署到 Vercel
@@ -44,7 +54,7 @@ python3 -m http.server 4173 --directory public
 
 ## 添加工具
 
-打开首页右上角的「添加工具」可查看注册表示例。完整步骤、`mode`、封面配色和路径校验要求见 [`docs/TOOL-ADDING.md`](docs/TOOL-ADDING.md)。每次变更后运行 `npm test && npm run build`。
+进入 `/tools/` 后，右上角「添加工具」可查看注册表示例。完整步骤、`mode`、封面配色和路径校验要求见 [`docs/TOOL-ADDING.md`](docs/TOOL-ADDING.md)。每次变更后运行 `npm test && npm run build`。
 
 ## 数据与使用边界
 

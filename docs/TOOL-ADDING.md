@@ -1,6 +1,8 @@
 # 添加与扩展工具
 
-工具目录不依赖硬编码卡片。所有卡片都由 `public/data/tools.json` 驱动，页面从字段自动生成导航、搜索项、封面、状态和操作链接。
+金牛工作台的 `/` 是 landing 首页，`/tools/` 是工具目录。工具目录不依赖硬编码卡片：所有目录卡片都由 `public/data/tools.json` 驱动，页面从字段自动生成导航、搜索项、封面、状态和操作链接。
+
+首页目前精选思维画布、Prompt 卡片库和霓虹斗魂三张卡片。新增工具会自动出现在 `/tools/` 目录；如果要让新工具登上 landing 首页，复制 `public/index.html` 中的 `data-tool-card` 结构，并把 `data-tool-card` 改成新工具的 slug。
 
 ## 最小字段
 

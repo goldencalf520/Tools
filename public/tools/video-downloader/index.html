@@ -3,17 +3,17 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-    <meta name="theme-color" content="#08080b" />
+    <meta name="theme-color" content="#f2f3ee" />
     <meta name="description" content="视频链接下载器的在线入口、部署范围与使用须知。" />
-    <title>视频链接下载器 · 工具说明</title>
+    <title>视频链接下载器 · 金牛工作台</title>
     <link rel="stylesheet" href="/assets/tool-detail.css" />
   </head>
   <body>
     <header class="detail-nav">
       <div class="detail-nav-inner">
-        <a class="detail-brand" href="/" aria-label="返回小红书工具库"><span class="detail-brand-mark" aria-hidden="true"><i></i><i></i><i></i><i></i></span>小红书工具库</a>
+        <a class="detail-brand" href="/" aria-label="返回金牛工作台首页"><span class="detail-brand-mark" aria-hidden="true">金</span>金牛工作台</a>
         <span class="detail-nav-separator" aria-hidden="true"></span>
-        <span class="detail-breadcrumb">工具说明 / 视频链接下载器</span>
+        <a class="detail-breadcrumb" href="/tools/">工具目录</a><span class="detail-breadcrumb" aria-hidden="true">/ 视频链接下载器</span>
       </div>
     </header>
     <main class="detail-main">
@@ -29,14 +29,14 @@
         <aside class="notice">
           <h2>当前入口</h2>
           <p>在线版由独立 Node 服务运行，原项目支持小红书、B 站与 YouTube 链接。服务地址可能变更，打不开时请检查仓库中的项目说明。</p>
-          <p>工具库本身只托管目录和源码，不在 Vercel 上代理下载任务、运行 yt-dlp/ffmpeg 或存储下载文件。</p>
+          <p>金牛工作台本身只托管目录和源码，不在 Vercel 上代理下载任务、运行 yt-dlp/ffmpeg 或存储下载文件。</p>
         </aside>
       </section>
 
       <div class="detail-grid">
         <section class="detail-section">
           <h2>项目源码</h2>
-          <p>仓库中同时保留多平台 Node 服务和单独的 YouTube Vercel 版本。YouTube 子项目需要在构建期准备 yt-dlp 与 ffmpeg 二进制，并按其自己的 Vercel 配置单独部署；它不是本工具库的默认后端。</p>
+          <p>仓库中同时保留多平台 Node 服务和单独的 YouTube Vercel 版本。YouTube 子项目需要在构建期准备 yt-dlp 与 ffmpeg 二进制，并按其自己的 Vercel 配置单独部署；它不是金牛工作台的默认后端。</p>
           <ul class="detail-list">
             <li>多平台版本：<code>integrations/video-link-downloader/</code></li>
             <li>YouTube Vercel 版本：<code>integrations/video-link-downloader/youtube-downloader-vercel/</code></li>

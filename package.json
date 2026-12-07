@@ -1,8 +1,8 @@
 {
-  "name": "xiaohongshu-tool-library",
+  "name": "jinniu-workbench",
   "version": "1.0.0",
   "private": true,
-  "description": "Vercel-ready catalog for creator tools",
+  "description": "Jinniu Workbench, a Vercel-ready creator tool catalog",
   "engines": {
     "node": ">=20"
   },

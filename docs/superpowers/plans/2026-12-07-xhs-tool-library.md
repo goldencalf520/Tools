@@ -1,4 +1,6 @@
-# 小红书工具库实施计划
+# 金牛工作台实施计划
+
+> 品牌更新：项目现名「金牛工作台」，根路径为 landing 首页，工具目录位于 `/tools/`。以下任务记录保留为集成与验证依据。
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 

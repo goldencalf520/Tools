@@ -3,17 +3,17 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-    <meta name="theme-color" content="#08080b" />
+    <meta name="theme-color" content="#f2f3ee" />
     <meta name="description" content="思维画布的运行说明与在线版入口。" />
-    <title>思维画布 · 工具说明</title>
+    <title>思维画布 · 金牛工作台</title>
     <link rel="stylesheet" href="/assets/tool-detail.css" />
   </head>
   <body>
     <header class="detail-nav">
       <div class="detail-nav-inner">
-        <a class="detail-brand" href="/" aria-label="返回小红书工具库"><span class="detail-brand-mark" aria-hidden="true"><i></i><i></i><i></i><i></i></span>小红书工具库</a>
+        <a class="detail-brand" href="/" aria-label="返回金牛工作台首页"><span class="detail-brand-mark" aria-hidden="true">金</span>金牛工作台</a>
         <span class="detail-nav-separator" aria-hidden="true"></span>
-        <span class="detail-breadcrumb">工具说明 / 思维画布</span>
+        <a class="detail-breadcrumb" href="/tools/">工具目录</a><span class="detail-breadcrumb" aria-hidden="true">/ 思维画布</span>
       </div>
     </header>
     <main class="detail-main">
@@ -41,7 +41,7 @@
         </section>
         <aside class="notice notice-warning">
           <h2>Vercel 运行边界</h2>
-          <p>此卡片打开的是独立 Node 服务，不是本工具库中的 Serverless API。原项目把数据写入本地 JSON；在无持久盘的部署环境中，数据可能在实例重启后丢失。</p>
+          <p>此卡片打开的是独立 Node 服务，不是金牛工作台中的 Serverless API。原项目把数据写入本地 JSON；在无持久盘的部署环境中，数据可能在实例重启后丢失。</p>
           <p>原应用没有账号系统。请勿在公开实例输入敏感对话；接入模型需要在独立服务端配置 <code>LLM_API_KEY</code>、<code>LLM_BASE_URL</code> 与 <code>LLM_MODEL</code>。</p>
           <p>源代码保存在项目仓库的 <code>integrations/ai-canvas/</code>，目录网站不会公开该源码目录。</p>
         </aside>

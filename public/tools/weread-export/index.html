@@ -3,17 +3,17 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-    <meta name="theme-color" content="#08080b" />
+    <meta name="theme-color" content="#f2f3ee" />
     <meta name="description" content="微信读书导出工具的自托管要求与隐私说明。" />
-    <title>微信读书导出 · 自托管说明</title>
+    <title>微信读书导出 · 金牛工作台</title>
     <link rel="stylesheet" href="/assets/tool-detail.css" />
   </head>
   <body>
     <header class="detail-nav">
       <div class="detail-nav-inner">
-        <a class="detail-brand" href="/" aria-label="返回小红书工具库"><span class="detail-brand-mark" aria-hidden="true"><i></i><i></i><i></i><i></i></span>小红书工具库</a>
+        <a class="detail-brand" href="/" aria-label="返回金牛工作台首页"><span class="detail-brand-mark" aria-hidden="true">金</span>金牛工作台</a>
         <span class="detail-nav-separator" aria-hidden="true"></span>
-        <span class="detail-breadcrumb">工具说明 / 微信读书导出</span>
+        <a class="detail-breadcrumb" href="/tools/">工具目录</a><span class="detail-breadcrumb" aria-hidden="true">/ 微信读书导出</span>
       </div>
     </header>
     <main class="detail-main">
@@ -33,7 +33,7 @@
       <div class="detail-grid">
         <section class="detail-section">
           <h2>为什么需要自托管</h2>
-          <p>原项目依赖 Playwright、Chromium、长时间运行的抓取任务、进程内任务队列和文件系统。Vercel Serverless 的实例生命周期与磁盘行为无法满足这些要求，因此本工具库不会把它标记为可直接使用。</p>
+          <p>原项目依赖 Playwright、Chromium、长时间运行的抓取任务、进程内任务队列和文件系统。Vercel Serverless 的实例生命周期与磁盘行为无法满足这些要求，因此金牛工作台不会把它标记为可直接使用。</p>
           <ul class="detail-list">
             <li>需要 Node.js 20 及 Playwright Chromium</li>
             <li>导出可能持续数小时，任务要求服务进程保持运行</li>

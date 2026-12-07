@@ -24,7 +24,9 @@ for (const spec of routeSpecs) {
     const wrapperPath = projectPath(`public/tools/${spec.slug}/index.html`);
     assert.ok(existsSync(wrapperPath), `missing route wrapper: ${wrapperPath}`);
     const wrapper = readFileSync(wrapperPath, 'utf8');
-    assert.match(wrapper, /href=["']\/["']/, 'wrapper needs a return-to-library link');
+    assert.match(wrapper, /href=["']\/tools\/["']/, 'wrapper needs a return-to-catalog link');
+    assert.match(wrapper, /金牛工作台/);
+    assert.doesNotMatch(wrapper, /小红书工具库/);
     const iframeSrc = /<iframe\b[^>]*\bsrc=["']([^"']+)["']/i.exec(wrapper)?.[1];
     assert.equal(iframeSrc, './app/index.html');
     assert.ok(existsSync(resolve(dirname(wrapperPath), iframeSrc)));
@@ -79,6 +81,7 @@ for (const spec of serviceRoutes) {
     assert.ok(existsSync(page), `missing guide page: ${page}`);
     const html = readFileSync(page, 'utf8');
     for (const phrase of spec.text) assert.ok(html.includes(phrase), `missing disclosure: ${phrase}`);
+    assert.match(html, /金牛工作台/);
     for (const file of spec.sourceFiles) {
       assert.ok(existsSync(projectPath(`${spec.sourceRoot}/${file}`)), `missing source: ${file}`);
     }
