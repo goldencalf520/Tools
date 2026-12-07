@@ -1,0 +1,95 @@
+{
+  "tools": [
+    {
+      "slug": "ai-canvas",
+      "name": "思维画布",
+      "summary": "把灵感展开成可继续对话的分支地图。",
+      "category": "灵感与文案",
+      "tags": ["AI", "灵感", "对话", "小红书内容"],
+      "icon": "想",
+      "cover": "violet",
+      "mode": "external",
+      "href": "/tools/ai-canvas/",
+      "launchUrl": "https://37lh2rbozpskgto3xd4.traesite.cn",
+      "source": "integrations/ai-canvas"
+    },
+    {
+      "slug": "prompt-cards",
+      "name": "Prompt 卡片库",
+      "summary": "收藏、整理并复用提示词与技能。",
+      "category": "内容创作",
+      "tags": ["Prompt", "Skill", "文案", "写作"],
+      "icon": "P",
+      "cover": "coral",
+      "mode": "local",
+      "href": "/tools/prompt-cards/",
+      "launchUrl": null,
+      "source": "public/tools/prompt-cards/app"
+    },
+    {
+      "slug": "keep-diary",
+      "name": "小满账本",
+      "summary": "记录日常收支，查看账户与月度预算。",
+      "category": "个人效率",
+      "tags": ["账本", "收支", "预算"],
+      "icon": "¥",
+      "cover": "mint",
+      "mode": "local",
+      "href": "/tools/keep-diary/",
+      "launchUrl": null,
+      "source": "public/tools/keep-diary/app"
+    },
+    {
+      "slug": "voice-speed",
+      "name": "语速练习",
+      "summary": "选择朗读素材，计时并查看语速结果。",
+      "category": "个人效率",
+      "tags": ["口播", "朗读", "计时", "训练"],
+      "icon": "语",
+      "cover": "teal",
+      "mode": "local",
+      "href": "/tools/voice-speed/",
+      "launchUrl": null,
+      "source": "public/tools/voice-speed/app"
+    },
+    {
+      "slug": "video-downloader",
+      "name": "视频链接下载器",
+      "summary": "粘贴支持的视频链接，确认来源与格式后再打开下载服务。",
+      "category": "视频与音频",
+      "tags": ["视频", "音频", "小红书", "B站"],
+      "icon": "影",
+      "cover": "amber",
+      "mode": "external",
+      "href": "/tools/video-downloader/",
+      "launchUrl": "https://37l9oowp2au0t8y13br.traesite.cn",
+      "source": "integrations/video-link-downloader"
+    },
+    {
+      "slug": "weread-export",
+      "name": "微信读书导出",
+      "summary": "将个人有权阅读的书籍整理为笔记与文件。",
+      "category": "阅读与整理",
+      "tags": ["微信读书", "EPUB", "Markdown", "自托管"],
+      "icon": "读",
+      "cover": "cobalt",
+      "mode": "self-hosted",
+      "href": "/tools/weread-export/",
+      "launchUrl": null,
+      "source": "integrations/weread-web-node"
+    },
+    {
+      "slug": "neon-clash",
+      "name": "霓虹斗魂",
+      "summary": "打开网页即可玩的原创横版格斗小游戏。",
+      "category": "休闲游戏",
+      "tags": ["游戏", "本地双人", "触屏"],
+      "icon": "斗",
+      "cover": "rose",
+      "mode": "local",
+      "href": "/tools/neon-clash/",
+      "launchUrl": null,
+      "source": "integrations/neon-clash"
+    }
+  ]
+}

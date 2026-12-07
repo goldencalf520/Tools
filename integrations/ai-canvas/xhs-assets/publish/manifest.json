@@ -1,0 +1,12 @@
+{
+  "entry": "https://37lh2rbozpskgto3xd4.traesite.cn",
+  "title": "AI对话，能长成一棵树🌳",
+  "generated_at": "2026-11-23",
+  "engine": "Chrome headless 1080x1440",
+  "files": [
+    { "key": "cover", "file": "01-封面.png", "width": 1080, "height": 1440 },
+    { "key": "step1", "file": "02-新建卡片.png", "width": 1080, "height": 1440 },
+    { "key": "step2", "file": "03-延伸分支.png", "width": 1080, "height": 1440 },
+    { "key": "step3", "file": "04-连成地图.png", "width": 1080, "height": 1440 }
+  ]
+}

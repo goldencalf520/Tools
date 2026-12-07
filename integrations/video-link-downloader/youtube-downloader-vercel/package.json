@@ -1,0 +1,24 @@
+{
+  "name": "youtube-downloader-vercel",
+  "version": "1.0.0",
+  "private": true,
+  "description": "YouTube 视频 / 音频下载器：原生 Node.js Serverless 函数 + 静态前端，可直接部署到 Vercel",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "postinstall": "node scripts/setup-binaries.mjs",
+    "build": "node scripts/setup-binaries.mjs",
+    "dev": "node scripts/dev-server.mjs",
+    "start": "node scripts/dev-server.mjs"
+  },
+  "keywords": [
+    "youtube",
+    "downloader",
+    "vercel",
+    "serverless",
+    "yt-dlp",
+    "ffmpeg"
+  ],
+  "license": "MIT"
+}

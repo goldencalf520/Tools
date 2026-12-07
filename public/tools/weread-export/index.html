@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#08080b" />
+    <meta name="description" content="微信读书导出工具的自托管要求与隐私说明。" />
+    <title>微信读书导出 · 自托管说明</title>
+    <link rel="stylesheet" href="/assets/tool-detail.css" />
+  </head>
+  <body>
+    <header class="detail-nav">
+      <div class="detail-nav-inner">
+        <a class="detail-brand" href="/" aria-label="返回小红书工具库"><span class="detail-brand-mark" aria-hidden="true"><i></i><i></i><i></i><i></i></span>小红书工具库</a>
+        <span class="detail-nav-separator" aria-hidden="true"></span>
+        <span class="detail-breadcrumb">工具说明 / 微信读书导出</span>
+      </div>
+    </header>
+    <main class="detail-main">
+      <section class="detail-hero" aria-labelledby="tool-title">
+        <div>
+          <p class="detail-kicker">阅读与整理 · 需要自托管</p>
+          <h1 class="detail-title" id="tool-title">微信读书导出</h1>
+          <p class="detail-summary">将你本人有权阅读的书籍整理为 Markdown、EPUB 或 PDF，任务状态和文件由独立 Node 服务维护。</p>
+        </div>
+        <aside class="notice notice-danger">
+          <h2>不要直接公开部署</h2>
+          <p>此项目会处理微信读书 Cookie、书籍内容和导出文件。公网部署前必须设置 <code>WEREAD_ACCESS_PASSWORD</code>，并限制给本人使用。</p>
+          <p>Cookie 是账号凭证，不要写入仓库、日志或共享给他人。</p>
+        </aside>
+      </section>
+
+      <div class="detail-grid">
+        <section class="detail-section">
+          <h2>为什么需要自托管</h2>
+          <p>原项目依赖 Playwright、Chromium、长时间运行的抓取任务、进程内任务队列和文件系统。Vercel Serverless 的实例生命周期与磁盘行为无法满足这些要求，因此本工具库不会把它标记为可直接使用。</p>
+          <ul class="detail-list">
+            <li>需要 Node.js 20 及 Playwright Chromium</li>
+            <li>导出可能持续数小时，任务要求服务进程保持运行</li>
+            <li>书籍抓取数据与导出文件需要持久存储和访问保护</li>
+          </ul>
+        </section>
+        <aside class="notice">
+          <h2>本地启动</h2>
+          <p>进入仓库中的 <code>integrations/weread-web-node/</code>，按项目 README 安装依赖和浏览器，再启动服务：</p>
+          <code class="detail-code">npm install
+npx playwright install chromium
+WEREAD_ACCESS_PASSWORD='设置一个强密码' npm start</code>
+          <p>仅导出你本人合法拥有阅读权限的书籍，不要传播或商用。</p>
+        </aside>
+      </div>
+    </main>
+  </body>
+</html>

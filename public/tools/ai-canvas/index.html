@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#08080b" />
+    <meta name="description" content="思维画布的运行说明与在线版入口。" />
+    <title>思维画布 · 工具说明</title>
+    <link rel="stylesheet" href="/assets/tool-detail.css" />
+  </head>
+  <body>
+    <header class="detail-nav">
+      <div class="detail-nav-inner">
+        <a class="detail-brand" href="/" aria-label="返回小红书工具库"><span class="detail-brand-mark" aria-hidden="true"><i></i><i></i><i></i><i></i></span>小红书工具库</a>
+        <span class="detail-nav-separator" aria-hidden="true"></span>
+        <span class="detail-breadcrumb">工具说明 / 思维画布</span>
+      </div>
+    </header>
+    <main class="detail-main">
+      <section class="detail-hero" aria-labelledby="tool-title">
+        <div>
+          <p class="detail-kicker">灵感与文案 · 独立服务</p>
+          <h1 class="detail-title" id="tool-title">思维画布</h1>
+          <p class="detail-summary">把 AI 对话从一条时间线，展开成可以分叉、回看和继续推进的思考地图。</p>
+          <div class="detail-actions">
+            <a class="detail-button detail-button-primary" href="https://37lh2rbozpskgto3xd4.traesite.cn" target="_blank" rel="noopener noreferrer">打开在线版 <span aria-hidden="true">↗</span></a>
+          </div>
+        </div>
+        <figure class="tool-preview"><img src="/assets/tool-previews/ai-canvas-overview.png" alt="思维画布的分支对话地图预览" loading="lazy" /></figure>
+      </section>
+
+      <div class="detail-grid">
+        <section class="detail-section">
+          <h2>这款工具做什么</h2>
+          <p>每个想法是一张独立卡片。可以从一段回答继续延伸，也可以把不同卡片连成引用关系，最后导出为 Markdown 或整理成小红书内容。</p>
+          <ul class="detail-list">
+            <li>画布、卡片、分支和引用连线</li>
+            <li>支持流式 AI 对话，也可在未配置模型时使用演示模式</li>
+            <li>包含小红书内容规划、预览与导出功能</li>
+          </ul>
+        </section>
+        <aside class="notice notice-warning">
+          <h2>Vercel 运行边界</h2>
+          <p>此卡片打开的是独立 Node 服务，不是本工具库中的 Serverless API。原项目把数据写入本地 JSON；在无持久盘的部署环境中，数据可能在实例重启后丢失。</p>
+          <p>原应用没有账号系统。请勿在公开实例输入敏感对话；接入模型需要在独立服务端配置 <code>LLM_API_KEY</code>、<code>LLM_BASE_URL</code> 与 <code>LLM_MODEL</code>。</p>
+          <p>源代码保存在项目仓库的 <code>integrations/ai-canvas/</code>，目录网站不会公开该源码目录。</p>
+        </aside>
+      </div>
+      <p class="detail-note">在线地址来自本机项目说明，若独立服务迁移或停止，请在 <code>public/data/tools.json</code> 更新链接。</p>
+    </main>
+  </body>
+</html>

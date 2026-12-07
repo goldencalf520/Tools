@@ -1,0 +1,17 @@
+{
+  "name": "ai-canvas",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "思维画布 · 让 AI 对话长成一张会分叉的地图",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "start": "node server.js",
+    "build": "sh build.sh",
+    "verify": "node scripts/verify-deploy.mjs",
+    "shots": "node scripts/capture-shots.mjs",
+    "xhs": "node scripts/xhs-build.mjs"
+  }
+}

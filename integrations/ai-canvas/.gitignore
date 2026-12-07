@@ -1,0 +1,9 @@
+node_modules/
+dist/
+data/
+.env
+.DS_Store
+xhs-preview/
+*.log
+__pycache__/
+*.pyc

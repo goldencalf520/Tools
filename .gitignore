@@ -1,0 +1,15 @@
+node_modules/
+**/node_modules/
+.env
+.env.*
+!.env.example
+**/.env
+**/.env.*
+!**/.env.example
+.vercel/
+.superpowers/
+.DS_Store
+*.zip
+integrations/**/data/
+integrations/**/bin/
+integrations/**/dist/

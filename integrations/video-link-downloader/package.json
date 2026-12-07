@@ -1,0 +1,19 @@
+{
+  "name": "video-link-downloader",
+  "version": "1.0.0",
+  "private": true,
+  "description": "小红书 / B站 / YouTube 视频与音频下载器，Node 服务 + yt-dlp，可直接部署",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node server.js"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "dependencies": {
+    "@ffmpeg-installer/ffmpeg": "1.1.0",
+    "@involvex/yt-dlp": "2026.8.22"
+  },
+  "license": "MIT"
+}

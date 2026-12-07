@@ -1,0 +1,114 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { existsSync, readFileSync } from 'node:fs';
+import { dirname, resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const projectRoot = fileURLToPath(new URL('../', import.meta.url));
+const routeSpecs = [
+  { slug: 'keep-diary', files: ['app/index.html', 'app/app.js', 'app/styles.css'] },
+  { slug: 'prompt-cards', files: ['app/index.html', 'app/app.js', 'app/styles.css'] },
+  { slug: 'voice-speed', files: ['app/index.html'] },
+  {
+    slug: 'neon-clash',
+    files: ['app/index.html', 'app/og-cover.png'],
+  },
+];
+
+function projectPath(path) {
+  return resolve(projectRoot, path);
+}
+
+for (const spec of routeSpecs) {
+  test(`${spec.slug} has an entry wrapper and all required static assets`, () => {
+    const wrapperPath = projectPath(`public/tools/${spec.slug}/index.html`);
+    assert.ok(existsSync(wrapperPath), `missing route wrapper: ${wrapperPath}`);
+    const wrapper = readFileSync(wrapperPath, 'utf8');
+    assert.match(wrapper, /href=["']\/["']/, 'wrapper needs a return-to-library link');
+    const iframeSrc = /<iframe\b[^>]*\bsrc=["']([^"']+)["']/i.exec(wrapper)?.[1];
+    assert.equal(iframeSrc, './app/index.html');
+    assert.ok(existsSync(resolve(dirname(wrapperPath), iframeSrc)));
+    assert.doesNotMatch(wrapper, /\bsandbox=/i, 'same-origin tools need localStorage, so do not imply iframe isolation');
+
+    for (const relativePath of spec.files) {
+      assert.ok(existsSync(projectPath(`public/tools/${spec.slug}/${relativePath}`)), `missing ${relativePath}`);
+    }
+  });
+}
+
+test('Neon Clash built page keeps every relative script and stylesheet reachable', () => {
+  const entry = projectPath('public/tools/neon-clash/app/index.html');
+  const html = readFileSync(entry, 'utf8');
+  const refs = [...html.matchAll(/(?:src|href)=["'](\.\/[^"']+)["']/g)].map((match) => match[1]);
+  assert.ok(refs.length >= 2, 'expected the game script and stylesheet references');
+  for (const ref of refs) {
+    assert.ok(existsSync(resolve(dirname(entry), ref)), `unresolved game asset: ${ref}`);
+  }
+});
+
+test('Neon Clash source and lockfile are included for future rebuilds', () => {
+  assert.ok(existsSync(projectPath('integrations/neon-clash/package.json')));
+  assert.ok(existsSync(projectPath('integrations/neon-clash/package-lock.json')));
+  assert.ok(existsSync(projectPath('integrations/neon-clash/src/game/boot.ts')));
+});
+
+const serviceRoutes = [
+  {
+    slug: 'ai-canvas',
+    text: ['独立服务', 'https://37lh2rbozpskgto3xd4.traesite.cn', 'Vercel'],
+    sourceFiles: ['server.js', 'lib/llm.js', 'web/index.html'],
+    sourceRoot: 'integrations/ai-canvas',
+  },
+  {
+    slug: 'video-downloader',
+    text: ['独立服务', 'https://37l9oowp2au0t8y13br.traesite.cn', '仅供个人'],
+    sourceFiles: ['server.js', 'public/app.js', 'youtube-downloader-vercel/api/download.js', 'youtube-downloader-vercel/lib/ytdlp.js'],
+    sourceRoot: 'integrations/video-link-downloader',
+  },
+  {
+    slug: 'weread-export',
+    text: ['自托管', 'WEREAD_ACCESS_PASSWORD', 'Cookie', 'Playwright'],
+    sourceFiles: ['server.js', 'lib/jobs.js', 'public/index.html', 'tests/run.js'],
+    sourceRoot: 'integrations/weread-web-node',
+  },
+];
+
+for (const spec of serviceRoutes) {
+  test(`${spec.slug} has an honest integration page and its source is included`, () => {
+    const page = projectPath(`public/tools/${spec.slug}/index.html`);
+    assert.ok(existsSync(page), `missing guide page: ${page}`);
+    const html = readFileSync(page, 'utf8');
+    for (const phrase of spec.text) assert.ok(html.includes(phrase), `missing disclosure: ${phrase}`);
+    for (const file of spec.sourceFiles) {
+      assert.ok(existsSync(projectPath(`${spec.sourceRoot}/${file}`)), `missing source: ${file}`);
+    }
+  });
+}
+
+test('Neon Clash uses subpath-safe routing inside the tool frame', () => {
+  const mainEntry = projectPath('integrations/neon-clash/src/main.tsx');
+  const source = readFileSync(mainEntry, 'utf8');
+  assert.match(source, /HashRouter/);
+  assert.doesNotMatch(source, /BrowserRouter/);
+});
+
+test('Voice Speed does not load third-party web fonts', () => {
+  const entry = readFileSync(projectPath('public/tools/voice-speed/app/index.html'), 'utf8');
+  assert.doesNotMatch(entry, /fonts\.googleapis\.com|fonts\.gstatic\.com/i);
+});
+
+test('visible tool copy has no em dash punctuation', () => {
+  const copyFiles = [
+    'public/index.html',
+    'public/tools/keep-diary/app/index.html',
+    'public/tools/keep-diary/app/app.js',
+    'public/tools/prompt-cards/app/index.html',
+    'public/tools/prompt-cards/app/app.js',
+    'public/tools/voice-speed/app/index.html',
+    'integrations/neon-clash/src/pages/Home.tsx',
+  ];
+  for (const file of copyFiles) {
+    const source = readFileSync(projectPath(file), 'utf8');
+    assert.doesNotMatch(source, /—/, `visible copy contains an em dash in ${file}`);
+  }
+});

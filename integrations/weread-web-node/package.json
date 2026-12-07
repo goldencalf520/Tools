@@ -1,0 +1,19 @@
+{
+  "name": "weread-book-exporter-web-node",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Node.js web frontend for weread-book-exporter with cookie authentication",
+  "type": "commonjs",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "test": "node tests/run.js"
+  },
+  "dependencies": {
+    "@sparticuz/chromium": "^131.0.1",
+    "express": "^4.21.2",
+    "jszip": "^3.10.1",
+    "marked": "^12.0.2",
+    "playwright": "1.49.1"
+  }
+}

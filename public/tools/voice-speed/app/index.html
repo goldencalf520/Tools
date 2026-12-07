@@ -1,0 +1,905 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>语速练习 · Reading Speed Trainer</title>
+<style>
+:root{
+  --bg1:#eef2ff; --bg2:#fdf2f8; --bg3:#f0f9ff;
+  --card:rgba(255,255,255,.82);
+  --text:#1e293b; --muted:#64748b; --faint:#94a3b8;
+  --primary:#6366f1; --primary2:#8b5cf6; --primary-soft:#e0e7ff;
+  --green:#10b981; --green2:#059669;
+  --red:#ef4444; --red2:#dc2626;
+  --border:rgba(148,163,184,.22);
+  --shadow:0 10px 40px rgba(99,102,241,.10), 0 2px 8px rgba(15,23,42,.04);
+  --shadow-lg:0 24px 60px rgba(99,102,241,.16), 0 8px 20px rgba(15,23,42,.06);
+  --radius:20px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{
+  font-family:'Inter','Noto Sans SC','Noto Sans JP','Noto Sans Thai',-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;
+  background:linear-gradient(135deg,var(--bg1) 0%,var(--bg2) 50%,var(--bg3) 100%);
+  background-attachment:fixed;
+  color:var(--text);line-height:1.7;padding:0 20px 90px;min-height:100vh;position:relative;overflow-x:hidden;
+}
+body::before,body::after{content:"";position:fixed;border-radius:50%;filter:blur(80px);z-index:-1;pointer-events:none}
+body::before{width:500px;height:500px;background:rgba(129,140,248,.18);top:-180px;right:-120px}
+body::after{width:420px;height:420px;background:rgba(244,114,182,.12);bottom:-160px;left:-100px}
+.app{max-width:1140px;margin:0 auto;position:relative;z-index:1}
+
+/* 顶部栏 */
+.topbar{display:flex;align-items:center;justify-content:space-between;padding:28px 0 26px;gap:20px;position:relative;z-index:30}
+.brand{display:flex;align-items:center;gap:14px}
+.logo{
+  width:52px;height:52px;border-radius:16px;
+  background:linear-gradient(135deg,#6366f1,#a855f7);
+  display:flex;align-items:center;justify-content:center;font-size:25px;color:#fff;
+  box-shadow:0 10px 24px rgba(99,102,241,.32),inset 0 1px 0 rgba(255,255,255,.3);
+  flex-shrink:0;
+}
+.brand h1{font-size:23px;font-weight:800;letter-spacing:-.4px;line-height:1.2}
+.brand p{color:var(--muted);font-size:13px;margin-top:3px;font-weight:500}
+
+/* 语言切换 */
+.lang-wrap{position:relative;flex-shrink:0}
+.lang-btn{
+  display:flex;align-items:center;gap:9px;
+  background:rgba(255,255,255,.85);backdrop-filter:blur(12px);
+  border:1px solid var(--border);border-radius:13px;
+  padding:9px 13px;font-size:14px;font-weight:600;color:var(--text);
+  cursor:pointer;transition:.2s;box-shadow:0 4px 14px rgba(15,23,42,.05);
+}
+.lang-btn:hover{border-color:#a5b4fc;box-shadow:0 6px 20px rgba(99,102,241,.14);transform:translateY(-1px)}
+.lang-flag{font-size:19px;line-height:1}
+.lang-code{font-size:12px;color:var(--muted);font-weight:700;letter-spacing:.5px}
+.lang-chev{width:9px;height:9px;border-right:2px solid var(--muted);border-bottom:2px solid var(--muted);transform:rotate(45deg);margin-left:2px;transition:.2s}
+.lang-wrap.open .lang-chev{transform:rotate(-135deg)}
+.lang-menu{
+  position:absolute;top:calc(100% + 8px);right:0;width:210px;
+  background:rgba(255,255,255,.96);backdrop-filter:blur(20px);
+  border:1px solid var(--border);border-radius:15px;
+  box-shadow:var(--shadow-lg);padding:7px;z-index:50;
+  opacity:0;pointer-events:none;transform:translateY(-8px) scale(.97);transition:.2s;
+}
+.lang-wrap.open .lang-menu{opacity:1;pointer-events:auto;transform:translateY(0) scale(1)}
+.lang-opt{
+  display:flex;align-items:center;gap:11px;padding:10px 11px;border-radius:10px;
+  cursor:pointer;transition:.15s;font-size:14px;font-weight:500;
+}
+.lang-opt:hover{background:#f1f5f9}
+.lang-opt.active{background:var(--primary-soft);color:var(--primary);font-weight:700}
+.lang-opt .flag{font-size:20px}
+.lang-opt .check{margin-left:auto;color:var(--primary);font-weight:700}
+
+.grid{display:grid;grid-template-columns:1.2fr .85fr;gap:20px;align-items:start}
+@media(max-width:860px){.grid{grid-template-columns:1fr}}
+.card{
+  background:var(--card);backdrop-filter:blur(16px);
+  border:1px solid var(--border);border-radius:var(--radius);
+  box-shadow:var(--shadow);padding:26px;
+}
+.card h2{font-size:16px;margin-bottom:18px;display:flex;align-items:center;gap:10px;font-weight:700;letter-spacing:-.2px}
+.card h2 .dot{width:9px;height:9px;border-radius:50%;background:linear-gradient(135deg,var(--primary),var(--primary2));box-shadow:0 0 0 4px var(--primary-soft)}
+
+.tabs{display:flex;gap:7px;margin-bottom:18px;flex-wrap:wrap}
+.tab{
+  padding:7px 15px;border-radius:99px;border:1px solid var(--border);background:rgba(255,255,255,.7);
+  color:var(--muted);font-size:13px;cursor:pointer;transition:.2s;font-weight:600;
+}
+.tab:hover{border-color:#a5b4fc;color:var(--primary);transform:translateY(-1px)}
+.tab.active{background:linear-gradient(135deg,var(--primary),var(--primary2));border-color:transparent;color:#fff;box-shadow:0 5px 14px rgba(99,102,241,.3)}
+
+.meta{display:flex;align-items:center;gap:10px;margin-bottom:14px;flex-wrap:wrap}
+.badge{background:var(--primary-soft);color:var(--primary);padding:4px 12px;border-radius:99px;font-size:12px;font-weight:700}
+.badge.online{background:#d1fae5;color:#047857}
+.char-count{color:var(--muted);font-size:12px;font-weight:600}
+.spacer{flex:1}
+.btn-mini{
+  border:1px solid var(--border);background:rgba(255,255,255,.8);color:var(--text);border-radius:10px;
+  padding:7px 13px;font-size:13px;cursor:pointer;transition:.2s;font-weight:600;
+}
+.btn-mini:hover{border-color:#a5b4fc;color:var(--primary);background:#fff;transform:translateY(-1px)}
+.btn-mini:disabled{opacity:.5;cursor:wait}
+
+.material-title{font-size:17px;font-weight:700;margin-bottom:12px;color:#0f172a;letter-spacing:-.2px}
+.material-text{
+  font-size:17px;line-height:2.1;color:#334155;background:rgba(248,250,252,.85);
+  border:1px solid var(--border);border-radius:14px;padding:22px 24px;min-height:215px;
+  letter-spacing:.2px;text-align:justify;white-space:pre-wrap;transition:.25s;
+}
+.material-text.running{border-color:#a5b4fc;box-shadow:0 0 0 4px rgba(99,102,241,.10);background:#fff}
+.material-text.loading{color:var(--faint)}
+.custom-area{display:none}
+.custom-area textarea{
+  width:100%;min-height:215px;border:1px solid var(--border);border-radius:14px;
+  padding:18px;font-size:16px;line-height:1.95;font-family:inherit;resize:vertical;color:#334155;background:rgba(248,250,252,.85);
+}
+.custom-area textarea:focus{outline:none;border-color:#a5b4fc;box-shadow:0 0 0 4px rgba(99,102,241,.1)}
+
+.timer-wrap{text-align:center;padding:10px 0 6px}
+.timer-label{font-size:12px;color:var(--muted);letter-spacing:2.5px;font-weight:700;text-transform:uppercase}
+.timer{
+  font-size:56px;font-weight:800;font-variant-numeric:tabular-nums;letter-spacing:1px;
+  margin:8px 0 4px;color:#0f172a;line-height:1.1;
+}
+.timer.running{background:linear-gradient(135deg,var(--primary),var(--primary2));-webkit-background-clip:text;background-clip:text;color:transparent}
+.blink{display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--red);margin-left:7px;animation:b 1s infinite;vertical-align:middle}
+@keyframes b{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.3;transform:scale(.8)}}
+
+.controls{display:flex;gap:9px;margin:18px 0 20px}
+.btn{
+  flex:1;padding:13px 0;border:none;border-radius:12px;font-size:14px;font-weight:700;
+  cursor:pointer;transition:.2s;display:flex;align-items:center;justify-content:center;gap:6px;
+}
+.btn:disabled{opacity:.4;cursor:not-allowed;transform:none!important}
+.btn-start{background:linear-gradient(135deg,var(--green),var(--green2));color:#fff;box-shadow:0 6px 16px rgba(16,185,129,.28)}
+.btn-start:not(:disabled):hover{transform:translateY(-2px);box-shadow:0 10px 22px rgba(16,185,129,.38)}
+.btn-stop{background:linear-gradient(135deg,var(--red),var(--red2));color:#fff;box-shadow:0 6px 16px rgba(239,68,68,.28)}
+.btn-stop:not(:disabled):hover{transform:translateY(-2px);box-shadow:0 10px 22px rgba(239,68,68,.38)}
+.btn-reset{background:#f1f5f9;color:var(--text)}
+.btn-reset:hover{background:#e2e8f0;transform:translateY(-1px)}
+
+.result{background:rgba(248,250,252,.8);border:1px dashed var(--border);border-radius:14px;padding:18px;min-height:205px}
+.result-placeholder{color:var(--muted);font-size:13px;text-align:center;padding:42px 10px;line-height:2}
+.speed-box{text-align:center;padding:4px 0 12px}
+.speed-num{font-size:62px;font-weight:800;line-height:1;background:linear-gradient(135deg,var(--primary),var(--primary2));-webkit-background-clip:text;background-clip:text;color:transparent;font-variant-numeric:tabular-nums}
+.speed-unit{color:var(--muted);font-size:13px;margin-top:6px;font-weight:600}
+.rating{display:inline-block;padding:5px 16px;border-radius:99px;font-size:13px;font-weight:700;margin-top:11px}
+.rating.slow{background:#fef3c7;color:#b45309}
+.rating.ok{background:#d1fae5;color:#047857}
+.rating.fast{background:#dbeafe;color:#1d4ed8}
+.rating.vfast{background:#fce7f3;color:#be185d}
+.stat-row{display:flex;border-top:1px solid var(--border);margin-top:14px;padding-top:14px}
+.stat{flex:1;text-align:center}
+.stat .k{font-size:11px;color:var(--muted);font-weight:600}
+.stat .v{font-size:17px;font-weight:700;margin-top:2px}
+.stat + .stat{border-left:1px solid var(--border)}
+
+.history{margin-top:20px}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th,td{padding:12px 10px;text-align:left;border-bottom:1px solid var(--border)}
+th{color:var(--muted);font-weight:700;font-size:12px;background:rgba(248,250,252,.7);text-transform:uppercase;letter-spacing:.4px}
+th:first-child{border-radius:10px 0 0 10px}
+th:last-child{border-radius:0 10px 10px 0}
+td.speed-cell{font-weight:800;color:var(--primary);font-size:15px}
+.empty{text-align:center;color:var(--muted);padding:28px;font-size:13px}
+.del-btn{border:none;background:none;color:var(--faint);cursor:pointer;font-size:15px;padding:2px 8px;transition:.15s}
+.del-btn:hover{color:var(--red)}
+
+footer{text-align:center;color:var(--muted);font-size:12px;margin-top:26px;line-height:2}
+kbd{background:rgba(255,255,255,.9);border:1px solid var(--border);border-bottom-width:2px;border-radius:6px;padding:2px 7px;font-size:11px;font-family:inherit;font-weight:600}
+
+.settings-fab{
+  position:fixed;left:24px;bottom:24px;z-index:40;
+  display:flex;align-items:center;gap:8px;
+  background:linear-gradient(135deg,#1e293b,#334155);color:#fff;border:none;border-radius:99px;
+  padding:12px 19px;font-size:14px;font-weight:700;cursor:pointer;
+  box-shadow:0 10px 28px rgba(15,23,42,.28);transition:.2s;
+}
+.settings-fab:hover{transform:translateY(-3px);box-shadow:0 14px 34px rgba(15,23,42,.36)}
+.settings-fab .gear{font-size:17px;display:inline-block;transition:transform .4s}
+.settings-fab.open .gear{transform:rotate(90deg)}
+
+.overlay{position:fixed;inset:0;background:rgba(15,23,42,.35);backdrop-filter:blur(4px);z-index:50;opacity:0;pointer-events:none;transition:.25s}
+.overlay.show{opacity:1;pointer-events:auto}
+.settings-panel{
+  position:fixed;left:24px;bottom:84px;width:min(430px,calc(100vw - 48px));z-index:60;
+  background:rgba(255,255,255,.96);backdrop-filter:blur(24px);
+  border-radius:20px;box-shadow:var(--shadow-lg);border:1px solid var(--border);padding:24px;
+  transform:translateY(18px) scale(.96);opacity:0;pointer-events:none;transition:.25s;
+  max-height:calc(100vh - 130px);overflow-y:auto;
+}
+.settings-panel.show{transform:translateY(0) scale(1);opacity:1;pointer-events:auto}
+.settings-panel h3{font-size:18px;margin-bottom:5px;display:flex;align-items:center;gap:8px;font-weight:800}
+.settings-panel .sub{color:var(--muted);font-size:12px;margin-bottom:18px;line-height:1.6}
+.src-list{display:flex;flex-direction:column;gap:9px}
+.src-item{
+  border:2px solid var(--border);border-radius:13px;padding:12px 14px;cursor:pointer;transition:.2s;
+  display:flex;align-items:flex-start;gap:12px;background:rgba(255,255,255,.6);
+}
+.src-item:hover{border-color:#a5b4fc;background:#f8fbff;transform:translateX(2px)}
+.src-item.active{border-color:var(--primary);background:var(--primary-soft)}
+.src-radio{
+  width:18px;height:18px;border-radius:50%;border:2px solid #cbd5e1;flex-shrink:0;margin-top:2px;
+  display:flex;align-items:center;justify-content:center;transition:.18s;
+}
+.src-item.active .src-radio{border-color:var(--primary)}
+.src-item.active .src-radio::after{content:"";width:8px;height:8px;border-radius:50%;background:var(--primary)}
+.src-info{flex:1}
+.src-name{font-weight:700;font-size:14px;display:flex;align-items:center;gap:6px}
+.src-desc{color:var(--muted);font-size:11px;margin-top:3px;line-height:1.6}
+.src-tag{font-size:10px;padding:2px 8px;border-radius:99px;background:#e2e8f0;color:#475569;font-weight:700}
+.src-tag.online{background:#d1fae5;color:#047857}
+.settings-tip{margin-top:16px;padding:11px 13px;background:#fffbeb;border:1px solid #fde68a;border-radius:10px;font-size:11px;color:#92400e;line-height:1.7}
+.settings-close{margin-top:16px;width:100%;padding:11px;border:none;border-radius:11px;background:#f1f5f9;color:var(--text);font-weight:700;cursor:pointer;font-size:13px;transition:.15s}
+.settings-close:hover{background:#e2e8f0}
+
+.toast{
+  position:fixed;bottom:28px;left:50%;transform:translateX(-50%) translateY(20px);
+  background:linear-gradient(135deg,#1e293b,#334155);color:#fff;padding:12px 24px;border-radius:11px;font-size:13px;font-weight:600;
+  opacity:0;pointer-events:none;transition:.25s;z-index:99;box-shadow:0 10px 30px rgba(0,0,0,.25);
+  max-width:85vw;text-align:center;
+}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="topbar">
+    <div class="brand">
+      <div class="logo">🎙️</div>
+      <div>
+        <h1 id="appTitle">语速练习</h1>
+        <p id="appSubtitle">选择素材 · 开始朗读 · 自动计算语速</p>
+      </div>
+    </div>
+    <div class="lang-wrap" id="langWrap">
+      <button class="lang-btn" id="langBtn">
+        <span class="lang-flag" id="langFlag">🇨🇳</span>
+        <span id="langName">中文</span>
+        <span class="lang-code" id="langCode">ZH</span>
+        <span class="lang-chev"></span>
+      </button>
+      <div class="lang-menu" id="langMenu"></div>
+    </div>
+  </div>
+
+  <div class="grid">
+    <section class="card">
+      <h2><span class="dot"></span><span id="materialLabel">朗读素材</span></h2>
+      <div class="tabs" id="tabs"></div>
+      <div class="meta">
+        <span class="badge" id="badge">内置素材库</span>
+        <span class="char-count" id="charCount">共 0 字</span>
+        <span class="spacer"></span>
+        <span class="char-count" id="materialIndex"></span>
+        <button class="btn-mini" id="nextBtn">🔄 <span id="nextLabel">换一段</span></button>
+      </div>
+      <div id="presetView">
+        <div class="material-title" id="materialTitle"></div>
+        <div class="material-text" id="materialText"></div>
+      </div>
+      <div class="custom-area" id="customView">
+        <textarea id="customText" placeholder="粘贴或输入你想练习的文字…"></textarea>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2><span class="dot"></span><span id="timerLabel">计时与结果</span></h2>
+      <div class="timer-wrap">
+        <div class="timer-label" id="elapsedLabel">已用时间</div>
+        <div class="timer" id="timer">00:00.0<span class="blink" id="blink" style="display:none"></span></div>
+      </div>
+      <div class="controls">
+        <button class="btn btn-start" id="startBtn">▶ <span id="startLabel">开始</span></button>
+        <button class="btn btn-stop" id="stopBtn" disabled>⏹ <span id="stopLabel">停止</span></button>
+        <button class="btn btn-reset" id="resetBtn">↺ <span id="resetLabel">重置</span></button>
+      </div>
+      <div class="result" id="result">
+        <div class="result-placeholder" id="placeholder">
+          点击「开始」后朗读素材<br>读完后点击「停止」<br>这里会显示你的语速 🚀
+        </div>
+        <div id="resultContent" style="display:none">
+          <div class="speed-box">
+            <div class="speed-num" id="speedNum">0</div>
+            <div class="speed-unit" id="speedUnit">字 / 分钟</div>
+            <div class="rating" id="rating"></div>
+          </div>
+          <div class="stat-row">
+            <div class="stat"><div class="k" id="kTime">朗读用时</div><div class="v" id="rTime">-</div></div>
+            <div class="stat"><div class="k" id="kChars">材料字数</div><div class="v" id="rChars">-</div></div>
+            <div class="stat"><div class="k" id="kPerSec">平均每秒</div><div class="v" id="rPerSec">-</div></div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <section class="card history">
+    <h2><span class="dot"></span><span id="historyLabel">练习记录</span> <span id="historyCount" style="color:var(--muted);font-size:12px;font-weight:500"></span></h2>
+    <table>
+      <thead><tr><th id="thTime">时间</th><th id="thMaterial">素材</th><th id="thChars">字数</th><th id="thDuration">用时</th><th id="thSpeed">语速</th><th></th></tr></thead>
+      <tbody id="historyBody"></tbody>
+    </table>
+    <div class="empty" id="emptyHistory">还没有练习记录，完成一次朗读后会自动保存在这里。</div>
+  </section>
+
+  <footer id="footer"></footer>
+</div>
+
+<button class="settings-fab" id="settingsFab"><span class="gear">⚙️</span> <span id="settingsLabel">设置</span></button>
+<div class="overlay" id="overlay"></div>
+<div class="settings-panel" id="settingsPanel">
+  <h3>⚙️ <span id="settingsTitle">设置</span></h3>
+  <div class="sub" id="settingsSub">选择朗读素材的数据来源，切换后点击「换一段」即可加载。</div>
+  <div class="src-list" id="srcList"></div>
+  <div class="settings-tip" id="settingsTip"></div>
+  <button class="settings-close" id="settingsClose">完成</button>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+/* ================= 多语言文案 ================= */
+const I18N = {
+  zh:{
+    appTitle:"语速练习", appSubtitle:"选择素材 · 开始朗读 · 自动计算语速",
+    materialLabel:"朗读素材", timerLabel:"计时与结果", elapsedLabel:"已用时间",
+    next:"换一段", start:"开始", stop:"停止", reset:"重置",
+    placeholder:"点击「开始」后朗读素材<br>读完后点击「停止」<br>这里会显示你的语速 🚀",
+    speedUnit:"字 / 分钟", kTime:"朗读用时", kChars:"材料字数", kPerSec:"平均每秒",
+    historyLabel:"练习记录", thTime:"时间", thMaterial:"素材", thChars:"字数", thDuration:"用时", thSpeed:"语速（字/分钟）",
+    emptyHistory:"还没有练习记录，完成一次朗读后会自动保存在这里。",
+    settings:"设置", settingsTitle:"设置", settingsSub:"选择朗读素材的数据来源，切换后点击「换一段」即可加载。",
+    settingsTip:"💡 在线来源需要联网，若获取失败会自动回退到「内置素材库」。",
+    done:"完成",
+    footer:"提示：按 <kbd>空格</kbd> 可快速开始 / 停止 · 记录自动保存在本机浏览器<br>在线素材来自公开 API，点击左下角 <strong>⚙️ 设置</strong> 可更换数据来源",
+    cats:{news:"新闻",story:"故事",essay:"散文",custom:"自定义",online:"在线素材"},
+    unit:"字", perUnit:"字/分钟", charUnit:"字",
+    rating:[
+      {max:150,cls:"slow",label:"偏慢",tip:"可以更自信一些"},
+      {max:220,cls:"ok",label:"适中 ✓",tip:"非常自然的朗读速度"},
+      {max:280,cls:"fast",label:"较快",tip:"流畅清晰，很不错"},
+      {max:9999,cls:"vfast",label:"很快",tip:"注意保持吐字清晰"}
+    ],
+    toast:{
+      running:"请先停止计时再切换素材", empty:"请先选择或输入一段素材",
+      loaded:"✅ 已从网络加载新素材", fallback:"网络获取失败，已自动切换到内置素材库",
+      switched:"已切换到内置素材库", modified:"素材已修改，请停止后重新开始",
+      langChanged:"已切换语言，正在加载素材…"
+    }
+  },
+  en:{
+    appTitle:"Reading Speed Trainer", appSubtitle:"Pick a passage · Read aloud · Get your words per minute",
+    materialLabel:"Reading Material", timerLabel:"Timer & Result", elapsedLabel:"ELAPSED TIME",
+    next:"New passage", start:"Start", stop:"Stop", reset:"Reset",
+    placeholder:"Click Start and read aloud<br>Then click Stop when finished<br>Your speed will appear here 🚀",
+    speedUnit:"words / minute", kTime:"Time", kChars:"Word count", kPerSec:"Words / sec",
+    historyLabel:"Practice History", thTime:"Time", thMaterial:"Material", thChars:"Words", thDuration:"Duration", thSpeed:"Speed (WPM)",
+    emptyHistory:"No records yet. Finish a reading and it will be saved here automatically.",
+    settings:"Settings", settingsTitle:"Settings", settingsSub:"Choose a data source for reading material, then click New passage to load.",
+    settingsTip:"💡 Online sources need internet. If loading fails, it falls back to the built-in library automatically.",
+    done:"Done",
+    footer:"Tip: Press <kbd>Space</kbd> to start / stop quickly · History is saved in your browser<br>Materials come from public APIs. Click <strong>⚙️ Settings</strong> at bottom-left to change sources",
+    cats:{news:"News",story:"Stories",essay:"Essays",custom:"Custom",online:"Online"},
+    unit:"words", perUnit:"WPM", charUnit:"words",
+    rating:[
+      {max:100,cls:"slow",label:"Slow",tip:"Try to keep a steadier pace"},
+      {max:150,cls:"ok",label:"Natural ✓",tip:"A comfortable reading speed"},
+      {max:200,cls:"fast",label:"Fast",tip:"Fluent and clear, well done"},
+      {max:9999,cls:"vfast",label:"Very fast",tip:"Watch your pronunciation"}
+    ],
+    toast:{
+      running:"Stop the timer before switching", empty:"Please choose or enter some material first",
+      loaded:"✅ New online material loaded", fallback:"Loading failed, switched to built-in library",
+      switched:"Switched to built-in library", modified:"Material changed, please restart after stopping",
+      langChanged:"Language changed, loading material…"
+    }
+  },
+  ja:{
+    appTitle:"読速トレーニング", appSubtitle:"素材を選んで朗読 · 自動で速度を計測",
+    materialLabel:"朗読素材", timerLabel:"計測と結果", elapsedLabel:"経過時間",
+    next:"次の素材", start:"開始", stop:"停止", reset:"リセット",
+    placeholder:"「開始」を押して朗読し<br>終わったら「停止」を押してください<br>ここに速度が表示されます 🚀",
+    speedUnit:"文字 / 分", kTime:"朗読時間", kChars:"文字数", kPerSec:"文字 / 秒",
+    historyLabel:"練習履歴", thTime:"時間", thMaterial:"素材", thChars:"文字数", thDuration:"時間", thSpeed:"速度（文字/分）",
+    emptyHistory:"まだ記録がありません。朗読を完了すると自動的に保存されます。",
+    settings:"設定", settingsTitle:"設定", settingsSub:"素材のデータソースを選択し、「次の素材」で読み込みます。",
+    settingsTip:"💡 オンラインソースはネットワークが必要です。失敗した場合は内蔵素材に自動で切り替わります。",
+    done:"完了",
+    footer:"ヒント：<kbd>スペース</kbd> キーですばやく開始 / 停止 · 履歴はブラウザに保存されます<br>素材は公開 API から取得します。左下の <strong>⚙️ 設定</strong> でソースを変更できます",
+    cats:{news:"ニュース",story:"物語",essay:"エッセイ",custom:"カスタム",online:"オンライン"},
+    unit:"文字", perUnit:"文字/分", charUnit:"文字",
+    rating:[
+      {max:250,cls:"slow",label:"ゆっくり",tip:"もう少し落ち着いたペースで"},
+      {max:400,cls:"ok",label:"適度 ✓",tip:"自然な朗読速度です"},
+      {max:500,cls:"fast",label:"やや速い",tip:"流暢でよいです"},
+      {max:9999,cls:"vfast",label:"速い",tip:"発音を明確に保ってください"}
+    ],
+    toast:{
+      running:"計測を停止してから素材を切り替えてください", empty:"まず素材を選択または入力してください",
+      loaded:"✅ オンライン素材を読み込みました", fallback:"読み込み失敗、内蔵素材に切り替えました",
+      switched:"内蔵素材に切り替えました", modified:"素材が変更されました。停止してから再開してください",
+      langChanged:"言語を変更しました。素材を読み込み中…"
+    }
+  },
+  th:{
+    appTitle:"เครื่องฝึกความเร็วในการอ่าน", appSubtitle:"เลือกเนื้อหา · อ่านออกเสียง · วัดความเร็วอัตโนมัติ",
+    materialLabel:"เนื้อหาที่อ่าน", timerLabel:"จับเวลาและผลลัพธ์", elapsedLabel:"เวลาที่ใช้ไป",
+    next:"เนื้อหาใหม่", start:"เริ่ม", stop:"หยุด", reset:"รีเซ็ต",
+    placeholder:"กด «เริ่ม» แล้วอ่านออกเสียง<br>กด «หยุด» เมื่ออ่านจบ<br>ความเร็วของคุณจะแสดงที่นี่ 🚀",
+    speedUnit:"ตัวอักษร / นาที", kTime:"เวลาอ่าน", kChars:"จำนวนตัวอักษร", kPerSec:"ตัวอักษร / วิ",
+    historyLabel:"ประวัติการฝึก", thTime:"เวลา", thMaterial:"เนื้อหา", thChars:"ตัวอักษร", thDuration:"ระยะเวลา", thSpeed:"ความเร็ว",
+    emptyHistory:"ยังไม่มีประวัติ อ่านให้จบแล้วจะบันทึกอัตโนมัติ",
+    settings:"ตั้งค่า", settingsTitle:"ตั้งค่า", settingsSub:"เลือกแหล่งข้อมูลเนื้อหา แล้วกด «เนื้อหาใหม่» เพื่อโหลด",
+    settingsTip:"💡 แหล่งข้อมูลออนไลน์ต้องใช้อินเทอร์เน็ต หากโหลดไม่ได้จะกลับไปใช้เนื้อหาในเครื่องอัตโนมัติ",
+    done:"เสร็จสิ้น",
+    footer:"เคล็ดลับ: กด <kbd>Space</kbd> เพื่อเริ่ม / หยุดอย่างรวดเร็ว · บันทึกประวัติในเบราว์เซอร์<br>เนื้อหาจาก API สาธารณะ กด <strong>⚙️ ตั้งค่า</strong> มุมล่างซ้ายเพื่อเปลี่ยนแหล่งข้อมูล",
+    cats:{news:"ข่าว",story:"เรื่องเล่า",essay:"บทความ",custom:"กำหนดเอง",online:"ออนไลน์"},
+    unit:"ตัวอักษร", perUnit:"ตัวอักษร/นาที", charUnit:"ตัวอักษร",
+    rating:[
+      {max:150,cls:"slow",label:"ช้า",tip:"พยายามให้จังหวะสม่ำเสมอ"},
+      {max:250,cls:"ok",label:"กำลังดี ✓",tip:"ความเร็วการอ่านที่เป็นธรรมชาติ"},
+      {max:350,cls:"fast",label:"ค่อนข้างเร็ว",tip:"ไหลลื่นและชัดเจนมาก"},
+      {max:9999,cls:"vfast",label:"เร็วมาก",tip:"ระวังให้ออกเสียงชัดเจน"}
+    ],
+    toast:{
+      running:"หยุดจับเวลาก่อนเปลี่ยนเนื้อหา", empty:"กรุณาเลือกหรือป้อนเนื้อหาก่อน",
+      loaded:"✅ โหลดเนื้อหาออนไลน์แล้ว", fallback:"โหลดไม่สำเร็จ กลับไปใช้เนื้อหาในเครื่อง",
+      switched:"เปลี่ยนไปใช้เนื้อหาในเครื่องแล้ว", modified:"เนื้อหาเปลี่ยนแล้ว กรุณาหยุดแล้วเริ่มใหม่",
+      langChanged:"เปลี่ยนภาษาแล้ว กำลังโหลดเนื้อหา…"
+    }
+  }
+};
+
+/* ================= 语言配置 ================= */
+const LANGS = {
+  zh:{name:"中文",code:"ZH",flag:"🇨🇳",wiki:"zh"},
+  en:{name:"English",code:"EN",flag:"🇺🇸",wiki:"en"},
+  ja:{name:"日本語",code:"JA",flag:"🇯🇵",wiki:"ja"},
+  th:{name:"ไทย",code:"TH",flag:"🇹🇭",wiki:"th"}
+};
+
+/* ================= 内置素材（四语言） ================= */
+const LIB = {
+  zh:{
+    news:[
+      {title:"科技前沿 · AI 助力医疗诊断",text:"近日，人工智能技术在医疗领域取得新突破。国内科研团队开发出一套智能辅助诊断系统，能够通过医学影像快速识别早期病变，准确率达到百分之九十五以上。该系统已在多家医院投入试运行，帮助医生缩短诊断时间，提高工作效率。专家表示，人工智能不会取代医生，而是成为医生的得力助手，让医疗服务更加精准和高效。"},
+      {title:"经济观察 · 经济运行稳中向好",text:"今年以来，我国经济保持平稳运行态势。最新数据显示，前三季度国内生产总值同比增长百分之五点二，主要指标稳中向好。消费市场持续回暖，新能源汽车、智能家居等产品销售增长明显。同时，科技创新投入不断加大，新质生产力加速形成。分析人士认为，随着各项政策效应逐步显现，经济有望延续回升向好的势头。"},
+      {title:"体育赛事 · 中国选手夺得马拉松冠军",text:"在刚刚结束的国际马拉松比赛中，中国选手表现出色，夺得女子组冠军。这位选手在赛后表示，成绩的背后是日复一日的坚持和科学训练。她每天早起训练，严格控制饮食，保持了良好的竞技状态。本次比赛吸引了来自世界各地的数万名选手参赛，赛道沿途观众热情高涨，为选手们加油助威。"},
+      {title:"社会民生 · 公共交通更加便利",text:"为进一步方便市民出行，本市多条公交线路将于下月调整优化。新增的几条线路覆盖了新建居住区和地铁换乘站，有效缩短了通勤时间。公交公司还引入了新能源车辆，提供更加舒适环保的乘车体验。市民可通过手机应用实时查询车辆位置，合理规划出行路线。相关部门表示，将持续收集群众意见，不断完善公共交通服务。"}
+    ],
+    story:[
+      {title:"寓言故事 · 勤劳的老农夫",text:"从前，有一位老农夫住在山脚下。他每天清晨起床，到田里辛勤劳作。虽然日子过得清贫，但他总是乐呵呵的。邻居问他为什么这么开心，老农夫说：我播种的是希望，收获的是满足。几年后，他的果园结满了果实，田里也获得了大丰收。这个故事告诉我们，只要脚踏实地、勤劳不懈，就一定能收获属于自己的成果。"},
+      {title:"生活故事 · 冬日里的温暖",text:"那是一个冬天的早晨，天空飘着雪花。小明背上书包，踏上了上学的路。路上，他看到一位老奶奶提着沉重的菜篮子，步履蹒跚。小明快步跑过去，帮助老奶奶提篮子，一直送到她家门口。老奶奶感激地握住他的手，连声说道谢。小明笑着说：不用谢，这是我应该做的。说完，他转身跑向学校，心里暖洋洋的。"},
+      {title:"童话故事 · 聪明的小狐狸",text:"森林里住着一只聪明的小狐狸。它有一身火红的皮毛和一条蓬松的大尾巴。一天，小狐狸发现树上挂着一块金黄的蜂巢，里面满是香甜的蜂蜜。可是蜂巢太高了，怎么也够不着。小狐狸灵机一动，找来几块石头叠在一起，站在上面终于够到了蜂巢。它把蜂蜜分给森林里的小动物们，大家开心地分享着美味。"}
+    ],
+    essay:[
+      {title:"散文 · 清晨",text:"清晨，阳光透过窗帘的缝隙洒进房间，温柔地唤醒了沉睡的大地。推开窗户，清新的空气扑面而来，带着泥土和花草的芬芳。远处的山峦在薄雾中若隐若现，鸟儿在枝头欢快地歌唱。这样的早晨，总能让人心情舒畅，仿佛一切烦恼都随风而去。珍惜每一个平凡而美好的清晨，就是珍惜生活本身。"},
+      {title:"散文 · 四季",text:"春天，万物复苏，柳枝抽出嫩绿的新芽；夏天，阳光灿烂，蝉鸣声此起彼伏；秋天，层林尽染，金黄的落叶铺满小径；冬天，白雪皑皑，世界安静而纯净。四季轮回，各有各的美。就像人生，有辉煌也有平淡，有欢笑也有泪水。学会欣赏每一个季节，也就学会了热爱生活。"}
+    ]
+  },
+  en:{
+    news:[
+      {title:"Technology · AI in Healthcare",text:"Artificial intelligence is making remarkable progress in healthcare. Research teams have developed intelligent diagnostic systems that can quickly identify early signs of disease through medical imaging, with accuracy exceeding ninety-five percent. These systems are now being tested in hospitals, helping doctors reduce diagnosis time and improve efficiency. Experts say AI will not replace physicians, but rather serve as a powerful assistant, making healthcare more precise and accessible for everyone."},
+      {title:"Economy · Steady Growth Continues",text:"The economy has maintained steady growth this year. Recent data shows that the gross domestic product increased by five point two percent in the first three quarters, with major indicators performing well. Consumer markets are recovering, with strong sales of electric vehicles and smart home devices. Meanwhile, investment in technological innovation continues to rise. Analysts believe the economy will maintain its upward trend as policy measures take effect."},
+      {title:"Sports · A Historic Marathon Victory",text:"In the international marathon held yesterday, athletes delivered outstanding performances, with a runner claiming the women's championship. After the race, she said the result came from years of persistent training and careful preparation. She wakes up early every morning for practice and maintains a strict diet to stay in peak condition. The event attracted tens of thousands of runners from around the world, with enthusiastic crowds cheering along the entire route."}
+    ],
+    story:[
+      {title:"Fable · The Hardworking Farmer",text:"Once upon a time, there was an old farmer who lived at the foot of a mountain. Every morning, he woke up early and worked hard in his fields. Although he lived a humble life, he was always cheerful. When a neighbor asked why he was so happy, the farmer replied, I sow hope and harvest contentment. Years later, his orchard was full of fruit and his fields produced a rich harvest. This story teaches us that with diligence and determination, we can all reap the rewards of our labor."},
+      {title:"Life · A Warm Winter Morning",text:"It was a winter morning, and snow was falling gently. Little Tom put on his backpack and set off for school. Along the way, he saw an elderly woman carrying a heavy basket of vegetables, walking slowly. Tom hurried over, offered to help, and carried the basket all the way to her home. The grateful woman held his hands and thanked him repeatedly. Tom smiled and said, it is the right thing to do. Then he ran off to school with a warm heart."},
+      {title:"Fairy Tale · The Clever Fox",text:"In the forest lived a clever fox with beautiful red fur and a fluffy tail. One day, the fox spotted a golden honeycomb hanging from a tree, but it was far too high to reach. Thinking quickly, the fox gathered several stones and stacked them into a small platform. Standing on top, it finally reached the honeycomb. Instead of keeping it all, the fox shared the sweet honey with all the little animals in the forest, and everyone enjoyed the treat together."}
+    ],
+    essay:[
+      {title:"Essay · Early Morning",text:"In the early morning, sunlight streams through the curtains, gently awakening the sleeping world. Opening the window, fresh air flows in, carrying the fragrance of soil and flowers. Distant mountains are veiled in mist, and birds sing cheerfully on the branches. Such mornings always lift our spirits, as if all worries have vanished with the wind. Treasuring each ordinary, beautiful morning is truly treasuring life itself."},
+      {title:"Essay · The Four Seasons",text:"Spring brings renewal as willows sprout tender green buds. Summer is bright and lively with the chorus of cicadas. Autumn paints the hills in gold, with fallen leaves covering the paths. Winter wraps the world in quiet white snow. Each season has its own beauty, just as life has its highs and lows, moments of joy and tears. Learning to appreciate every season is learning to love life."}
+    ]
+  },
+  ja:{
+    news:[
+      {title:"テクノロジー · AI が医療を変える",text:"近年、人工知能技術が医療分野で大きな進歩を遂げています。研究チームは、医療画像から病気の初期兆候を迅速に特定できる知能診断システムを開発しました。精度は九十五パーセント以上に達しています。このシステムはすでに複数の病院で試験運用され、医師の診断時間を短縮し、業務効率を向上させています。専門家は、人工知能は医師の代わりではなく、強力な補助役になると指摘しています。"},
+      {title:"経済 · 安定した成長が続く",text:"今年に入ってから、経済は安定した成長を維持しています。最新のデータによると、前三四半期の国内総生産は五点二パーセント増加し、主要指標は良好です。消費市場は回復を続け、電気自動車やスマート家電の販売が伸びています。同時に、技術革新への投資も拡大しています。分析筋は、政策の効果が徐々に現れることで、経済は上昇傾向を維持するだろうと予測しています。"},
+      {title:"スポーツ · マラソンで歴史的勝利",text:"昨日開催された国際マラソン大会で、選手たちは素晴らしい成績を収め、女子部門で優勝者が生まれました。レース後のインタビューで、彼女はこの結果は長年の忍耐と計画的なトレーニングによるものだと語りました。彼女は毎朝早く起きて練習し、厳格な食事管理で最高の状態を保っています。大会には世界中から数万人のランナーが参加し、沿道の観客が熱烈に声援を送りました。"}
+    ],
+    story:[
+      {title:"寓話 · 勤勉な老農夫",text:"昔、山の麓に一人の老農夫が住んでいました。彼は毎朝早く起き、畑で懸命に働きました。暮らしは質素でしたが、いつも陽気でした。隣人がなぜそんなに幸せなのかと尋ねると、農夫は「私は希望を蒔き、満足を収穫するのです」と答えました。数年後、彼の果樹園は実り豊かになり、畑も大豊作でした。この物語は、地道な努力が必ず実を結ぶことを教えてくれます。"},
+      {title:"暮らし · 冬の朝の温もり",text:"それは雪が舞う冬の朝でした。小明は鞄を背負い、学校へ向かいました。道中、彼は重い野菜籠を抱えたおばあさんがゆっくり歩いているのを見つけました。小明は急いで駆け寄り、籠を持って家まで送り届けました。おばあさんは感激して何度も礼を言いました。小明は笑って「どういたしまして、当然のことです」と言い、温かい気持ちで学校へ走り出しました。"},
+      {title:"童話 · 賢い狐",text:"森に、美しい赤い毛並みとふわふわした尾を持つ賢い狐が住んでいました。ある日、狐は木に金色の蜂の巣がぶら下がっているのを見つけましたが、高すぎて届きません。狐はすぐに考えつきました。石を積み重ねて足場を作り、その上に立って蜂の巣を手に入れました。そして、蜂蜜を森の小動物たちと分け合い、みんなで楽しく味わいました。"}
+    ],
+    essay:[
+      {title:"エッセイ · 早朝",text:"早朝、陽光がカーテンの隙間から部屋に差し込み、眠る大地を優しく目覚めさせます。窓を開けると、土と花の香りを含む新鮮な空気が流れ込みます。遠い山々は霧の中にぼんやりと浮かび、鳥が枝で陽気にさえずっています。こんな朝は、心を軽くし、すべての悩みが風に消えたように感じさせてくれます。平凡で美しい朝を大切にすることは、人生そのものを大切にすることです。"},
+      {title:"エッセイ · 四季",text:"春は万物が目覚め、柳が柔らかな新芽を出します。夏は太陽が燦燦と輝き、セミの声があちこちから聞こえます。秋は山々が黄金色に染まり、落ち葉が小道を覆います。冬は雪に包まれ、世界は静かで純粋です。四季にはそれぞれ美しさがあります。人生にも輝きと平淡、喜びと涙があります。すべての季節を味わうことを学ぶことは、人生を愛することなのです。"}
+    ]
+  },
+  th:{
+    news:[
+      {title:"เทคโนโลยี · AI ช่วยเปลี่ยนวงการแพทย์",text:"ในช่วงหลายปีที่ผ่านมา เทคโนโลยีปัญญาประดิษฐ์มีความก้าวหน้าอย่างมากในด้านการแพทย์ ทีมวิจัยได้พัฒนาระบบวินิจฉัยอัจฉริยะที่สามารถตรวจจับสัญญาณเริ่มต้นของโรคจากภาพทางการแพทย์ได้อย่างรวดเร็ว โดยมีค่าความแม่นยำมากกว่าร้อยละเก้าสิบห้า ระบบนี้เริ่มนำมาใช้งานจริงในหลายโรงพยาบาล ช่วยแพทย์ลดเวลาในการวินิจฉัยและเพิ่มประสิทธิภาพการทำงาน ผู้เชี่ยวชาญระบุว่า ปัญญาประดิษฐ์จะไม่แทนที่แพทย์ แต่จะเป็นผู้ช่วยที่ทรงพลังทำให้การดูแลสุขภาพแม่นยำและเข้าถึงได้มากขึ้น"},
+      {title:"เศรษฐกิจ · เศรษฐกิจขยายตัวอย่างมั่นคง",text:"ตั้งแต่ต้นปีนี้ เศรษฐกิจยังคงขยายตัวอย่างมั่นคง ข้อมูลล่าสุดแสดงให้เห็นว่าผลิตภัณฑ์มวลรวมในประเทศเติบโตขึ้นร้อยละห้าจุดสองในสามไตรมาสแรก โดยตัวชี้วัดหลักยังคงอยู่ในเกณฑ์ดี ตลาดผู้บริโภคฟื้นตัวอย่างต่อเนื่อง ยานยนต์ไฟฟ้าและเครื่องใช้ไฟฟ้าอัจฉริยะมียอดขายเพิ่มขึ้นอย่างชัดเจน ขณะเดียวกัน การลงทุนด้านนวัตกรรมเทคโนโลยีก็ขยายตัวอย่างต่อเนื่อง นักวิเคราะห์เชื่อว่าเศรษฐกิจจะยังคงแนวโน้มเติบโตเมื่อมาตรการต่างๆเริ่มมีผล"},
+      {title:"กีฬา · ชัยชนะประวัติศาสตร์ในมาราธอน",text:"ในการแข่งขันมาราธอนนานาชาติที่จัดขึ้นเมื่อวานนี้ นักกีฬาทำผลงานได้อย่างยอดเยี่ยม และมีผู้ชนะในประเภทหญิง หลังการแข่งขัน เธอเปิดเผยว่าผลสำเร็จนี้มาจากการฝึกซ้อมอย่างสม่ำเสมอและการเตรียมตัวที่ดี เธอตื่นเช้าทุกเช้าเพื่อฝึกซ้อมและควบคุมอาหารอย่างเคร่งครัดเพื่อรักษาสภาพร่างกายให้พร้อม กิจกรรมการแข่งขันมีนักวิ่งหลายหมื่นคนจากทั่วโลกเข้าร่วม โดยมีผู้ชมที่ส่งเสียงเชียร์อย่างคึกคักตลอดเส้นทาง"}
+    ],
+    story:[
+      {title:"นิทาน · ชาวนาผู้ขยัน",text:"กาลครั้งหนึ่ง มีชาวนาผู้สูงอายุอาศัยอยู่เชิงเขา เขาตื่นขึ้นแต่เช้าทุกวันและทำงานหนักในทุ่งนา แม้ชีวิตจะค่อนข้างยากจน แต่เขามีความสุขเสมอ เมื่อเพื่อนบ้านถามว่าเขามีความสุขได้อย่างไร ชาวนาตอบว่า ฉันหว่านความหวังและเก็บเกี่ยวความพอใจ หลายปีต่อมา สวนผลไม้ของเขาอุดมสมบูรณ์และทุ่งนาให้ผลผลิตมากมาย เรื่องนี้สอนให้เรารู้ว่าความขยันหมั่นเพียรจะนำมาซึ่งผลตอบแทนที่ดีเสมอ"},
+      {title:"เรื่องเล่า · ความอบอุ่นในเช้าวันหนาว",text:"มันเป็นเช้าวันหนึ่งในฤดูหนาว ที่ท้องฟ้ามีหิมะโปรยปราย น้องชายเล็กๆสวมกระเป๋าเป้และเดินทางไปโรงเรียน ระหว่างทาง เขาเห็นคุณยายกำลังถือตะกร้าผักหนักๆเดินช้าๆ เขารีบวิ่งไปช่วยและแบกตะกร้าจนถึงบ้าน คุณยายขอบคุณเขาซ้ำแล้วซ้ำอีก น้องชายยิ้มและบอกว่า นี่คือสิ่งที่ควรทำ แล้วเขาก็วิ่งไปโรงเรียนด้วยหัวใจที่อบอุ่น"},
+      {title:"เทพนิยาย · สุนัขจิ้งจอกฉลาด",text:"ในป่า มีสุนัขจิ้งจอกฉลาดตัวหนึ่งที่มีขนสีแดงสวยงามและหางฟูฟ่อง วันหนึ่ง จิ้งจอกพบรังผึ้งสีทองแขวนอยู่บนต้นไม้ แต่มันสูงเกินเอื้อม จิ้งจอกคิดได้อย่างรวดเร็ว จึงหามาซ้อนกันเป็นแท่นแล้วปีนขึ้นไป เมื่อเอื้อมถึงรังผึ้งแล้ว แทนที่จะเก็บไว้คนเดียว จิ้งจอกกลับแบ่งน้ำผึ้งให้สัตว์น้อยๆในป่า และทุกตัวสนุกกับขนมหวานนั้นด้วยกัน"}
+    ],
+    essay:[
+      {title:"บทความ · เช้าวันใหม่",text:"ในเช้าวันหนึ่ง แสงแดดส่องผ่านรอยเปิดของผ้าม่านเข้าห้อง ปลุกโลกที่ยังหลับใหลอย่างอ่อนโยน เมื่อเปิดหน้าต่าง อากาศบริสุทธิ์พร้อมกลิ่นดินและดอกไม้ก็ไหลเข้ามา ภูเขาไกลๆพรางตัวอยู่ในหมอก นกส่งเสียงร้องอย่างร่าเริงบนกิ่งไม้ เช้าแบบนี้ทำให้จิตใจสดชื่น ราวกับความกังวลทั้งหลายหายไปกับสายลม การทะนุถนอมทุกเช้าที่ธรรมดาแต่สวยงาม คือการทะนุถนอมชีวิตเอง"},
+      {title:"บทความ · สี่ฤดู",text:"ฤดูใบไม้ผลินำการฟื้นคืนชีพ ต้นหลิวผลิใบอ่อนสีเขียว ฤดูร้อนมีแดดจ้าและเสียงจักจั่นดังกระหึ่ม ฤดูใบไม้ร่วงทาสีทองให้ภูเขา ใบไม้ร่วงปูทางเดิน ฤดูหนาวห่มขาวด้วยหิมะ เงียบสงบและบริสุทธิ์ แต่ละฤดูมีความงามของตัวเอง เหมือนชีวิตที่มีทั้งความรุ่งโรจน์และความเรียบง่าย ความสุขและน้ำตา การเรียนรู้ที่จะชื่นชมทุกฤดู คือการเรียนรู้ที่จะรักชีวิต"}
+    ]
+  }
+};
+
+/* ================= 数据源（按语言联动） ================= */
+const SRC_I18N={
+  zh:{local:"内置素材库",localDesc:"新闻、故事、散文多题材，离线可用，稳定可靠",online:"在线",offline:"离线",
+      poem:"今日诗词",poemDesc:"从 jinrishici.com 随机获取古典诗词，拼接成练习段落",
+      hitokoto:"一言文库",hitoDesc:"从 hitokoto.cn 获取优美句子，连成一段素材",
+      quotes:"名言集锦",quotesDesc:"从 dummyjson.com 随机获取英文名言",
+      wiki:"维基百科",wikiDesc:"随机获取条目正文，知识类长段落"},
+  en:{local:"Built-in Library",localDesc:"News, stories and essays. Works offline, always reliable",online:"Online",offline:"Offline",
+      poem:"Today's Poetry",poemDesc:"Random classical poems from jinrishici.com, joined into a passage",
+      hitokoto:"Hitokoto Quotes",hitoDesc:"Beautiful sentences from hitokoto.cn, joined into a passage",
+      quotes:"DummyJSON Quotes",quotesDesc:"Random English quotes from dummyjson.com",
+      wiki:"Wikipedia",wikiDesc:"Random article extract, a longer knowledge passage"},
+  ja:{local:"内蔵素材",localDesc:"ニュース・物語・エッセイ。オフラインで安定して利用可能",online:"オンライン",offline:"オフライン",
+      poem:"今日の詩",poemDesc:"jinrishici.com から古典詩をランダム取得し繋ぎ合わせます",
+      hitokoto:"一言ライブラリ",hitoDesc:"hitokoto.cn から美しい文を取得し繋ぎ合わせます",
+      quotes:"名言集",quotesDesc:"dummyjson.com から英語の名言をランダム取得",
+      wiki:"ウィキペディア",wikiDesc:"ランダムな記事本文を取得、知識系の長い文章"},
+  th:{local:"คลังเนื้อหาในเครื่อง",localDesc:"ข่าว เรื่องเล่า บทความ ใช้ได้แบบออฟไลน์ เชื่อถือได้",online:"ออนไลน์",offline:"ออฟไลน์",
+      poem:"กาพย์วันนี้",poemDesc:"รับบทกวีจีนคลาสสิกสุ่มจาก jinrishici.com",
+      hitokoto:"คลังคำคม",hitoDesc:"รับประโยคสวยๆจาก hitokoto.cn",
+      quotes:"คำคมภาษาอังกฤษ",quotesDesc:"รับคำคมภาษาอังกฤษสุ่มจาก dummyjson.com",
+      wiki:"วิกิพีเดีย",wikiDesc:"รับเนื้อหาบทความสุ่ม เป็นข้อความความรู้ยาว"}
+};
+function getSources(lang){
+  const L=LANGS[lang], S=SRC_I18N[lang];
+  const base={local:{name:S.local,desc:S.localDesc,tag:S.offline,online:false}};
+  if (lang==="zh"){
+    base.poem={name:S.poem,desc:S.poemDesc,tag:S.online,online:true};
+    base.hitokoto={name:S.hitokoto,desc:S.hitoDesc,tag:S.online,online:true};
+  }
+  if (lang==="en"){
+    base.quotes={name:S.quotes,desc:S.quotesDesc,tag:S.online,online:true};
+  }
+  base.wiki={name:S.wiki+" ("+L.code+")",desc:S.wikiDesc+" · "+L.wiki+".wikipedia.org",tag:S.online,online:true};
+  return base;
+}
+
+/* ================= 状态 ================= */
+let lang=localStorage.getItem("speedLang")||"zh";
+if (!LANGS[lang]) lang="zh";
+let SOURCES=getSources(lang);
+let source=localStorage.getItem("speedSource_"+lang)||"local";
+if (!SOURCES[source]) source="local";
+let cat="news",idx=0,running=false,loading=false;
+let onlineItem=null;
+let startTime=0,timerId=null,elapsed=0;
+let history=JSON.parse(localStorage.getItem("speedHistory")||"[]");
+
+const $=id=>document.getElementById(id);
+const T=()=>I18N[lang];
+
+/* ================= 字数统计（按语言） ================= */
+function countChars(text){
+  if (!text) return 0;
+  if (lang==="en"){
+    const words=text.match(/[A-Za-z0-9]+(?:['’-][A-Za-z0-9]+)*/g);
+    return words?words.length:0;
+  }
+  if (lang==="ja"){
+    const m=text.match(/[\u3040-\u30ff\u4e00-\u9fff\u3400-\u4dbfa-zA-Z0-9]/g);
+    return m?m.length:0;
+  }
+  if (lang==="th"){
+    const m=text.match(/[\u0e00-\u0e7fa-zA-Z0-9]/g);
+    return m?m.length:0;
+  }
+  const m=text.match(/[\u4e00-\u9fff\u3400-\u4dbfa-zA-Z0-9]/g);
+  return m?m.length:0;
+}
+function currentItem(){
+  if (SOURCES[source]&&SOURCES[source].online) return onlineItem||{title:"Online",text:""};
+  if (cat==="custom") return {title:T().cats.custom,text:$("customText").value.trim()};
+  const lib=LIB[lang][cat]||LIB[lang].news;
+  return lib[idx%lib.length];
+}
+function currentText(){ return currentItem().text; }
+
+/* ================= 在线素材抓取 ================= */
+async function fetchPoem(){
+  const list=await Promise.all(Array.from({length:5},()=>fetch("https://v1.jinrishici.com/all.json?t="+Date.now()+Math.random()).then(r=>r.json())));
+  return {title:"今日诗词 · 随机诗词集锦",text:list.map(p=>`${p.content}。· ${p.author}《${p.origin}》`).filter(Boolean).join("  ")};
+}
+async function fetchHitokoto(){
+  const types=["a","b","c","d","f","i"];
+  const list=await Promise.all(types.map(t=>fetch(`https://v1.hitokoto.cn/?c=${t}&encode=json&charset=utf-8&t=${Date.now()}${Math.random()}`).then(r=>r.json())));
+  return {title:"一言文库 · 句子集锦",text:list.map(h=>h.hitokoto+(h.from_who?` · ${h.from_who}`:"")).filter(Boolean).join("  ")};
+}
+async function fetchQuotes(){
+  const list=await Promise.all(Array.from({length:6},()=>fetch("https://dummyjson.com/quotes/random?t="+Date.now()+Math.random()).then(r=>r.json())));
+  return {title:"DummyJSON · Inspiring Quotes",text:list.map(q=>`${q.quote} · ${q.author}`).filter(Boolean).join("  ")};
+}
+async function fetchWiki(){
+  const L=LANGS[lang];
+  const base=`https://${L.wiki}.wikipedia.org/w/api.php?action=query&generator=random&grnnamespace=0&grnlimit=1&prop=extracts&explaintext=1&format=json&origin=*&t=${Date.now()}`;
+  const d=await fetch(base+"&exintro=1").then(r=>r.json());
+  const page=Object.values(d.query.pages)[0];
+  let text=(page.extract||"").replace(/\s+/g," ").trim();
+  if (text.length<100){
+    const d2=await fetch(base+"&exintro=0").then(r=>r.json());
+    const p2=Object.values(d2.query.pages)[0];
+    const full=(p2.extract||"").replace(/\s+/g," ").trim();
+    if (full.length>text.length) text=full;
+  }
+  if (!text) throw new Error("empty");
+  return {title:"Wikipedia · "+page.title,text:text.slice(0,lang==="en"?900:600)};
+}
+async function loadOnline(){
+  if (loading) return;
+  loading=true;
+  $("nextBtn").disabled=true;
+  $("materialText").classList.add("loading");
+  $("materialText").textContent="⏳ "+({en:"Loading material…",ja:"素材を読み込み中…",th:"กำลังโหลดเนื้อหา…",zh:"正在从网络获取素材…"}[lang]);
+  $("charCount").textContent="…";
+  try{
+    const fn={poem:fetchPoem,hitokoto:fetchHitokoto,quotes:fetchQuotes,wiki:fetchWiki}[source];
+    onlineItem=await fn();
+    if (!onlineItem||!onlineItem.text) throw new Error("empty");
+    $("materialTitle").textContent=onlineItem.title;
+    $("materialText").textContent=onlineItem.text;
+    updateCharCount();
+    toast(T().toast.loaded);
+  }catch(e){
+    source="local";
+    localStorage.setItem("speedSource_"+lang,"local");
+    const cats=["news","story","essay"];
+    cat=cats[Math.floor(Math.random()*3)];
+    const lib=LIB[lang][cat];
+    idx=Math.floor(Math.random()*lib.length);
+    $("materialTitle").textContent=lib[idx].title;
+    $("materialText").textContent=lib[idx].text;
+    updateCharCount();
+    renderTabs(); renderSettings();
+    toast(T().toast.fallback);
+  }finally{
+    loading=false;
+    $("nextBtn").disabled=false;
+    $("materialText").classList.remove("loading");
+  }
+}
+
+/* ================= 界面文案 ================= */
+function applyI18n(){
+  const t=T();
+  document.documentElement.lang=lang;
+  $("appTitle").textContent=t.appTitle;
+  $("appSubtitle").textContent=t.appSubtitle;
+  $("materialLabel").textContent=t.materialLabel;
+  $("timerLabel").textContent=t.timerLabel;
+  $("elapsedLabel").textContent=t.elapsedLabel;
+  $("nextLabel").textContent=t.next;
+  $("startLabel").textContent=t.start;
+  $("stopLabel").textContent=t.stop;
+  $("resetLabel").textContent=t.reset;
+  $("placeholder").innerHTML=t.placeholder;
+  $("speedUnit").textContent=t.speedUnit;
+  $("kTime").textContent=t.kTime;
+  $("kChars").textContent=t.kChars;
+  $("kPerSec").textContent=t.kPerSec;
+  $("historyLabel").textContent=t.historyLabel;
+  $("thTime").textContent=t.thTime;
+  $("thMaterial").textContent=t.thMaterial;
+  $("thChars").textContent=t.thChars;
+  $("thDuration").textContent=t.thDuration;
+  $("thSpeed").textContent=t.thSpeed;
+  $("emptyHistory").textContent=t.emptyHistory;
+  $("settingsLabel").textContent=t.settings;
+  $("settingsTitle").textContent=t.settingsTitle;
+  $("settingsSub").textContent=t.settingsSub;
+  $("settingsTip").textContent=t.settingsTip;
+  $("settingsClose").textContent=t.done;
+  $("footer").innerHTML=t.footer;
+  $("customText").placeholder={en:"Paste or type the text you want to practice…",ja:"練習したい文章を貼り付けまたは入力してください…",th:"วางหรือพิมพ์ข้อความที่ต้องการฝึก…",zh:"粘贴或输入你想练习的文字…"}[lang];
+  const L=LANGS[lang];
+  $("langFlag").textContent=L.flag;
+  $("langName").textContent=L.name;
+  $("langCode").textContent=L.code;
+}
+
+/* ================= 语言切换 ================= */
+function renderLangMenu(){
+  $("langMenu").innerHTML=Object.entries(LANGS).map(([k,L])=>
+    `<div class="lang-opt ${k===lang?'active':''}" data-lang="${k}">
+      <span class="flag">${L.flag}</span><span>${L.name}</span>
+      ${k===lang?'<span class="check">✓</span>':''}
+    </div>`).join("");
+  document.querySelectorAll(".lang-opt").forEach(el=>el.onclick=()=>{
+    if (running){ toast(T().toast.running); return; }
+    const newLang=el.dataset.lang;
+    if (newLang===lang){ closeLangMenu(); return; }
+    lang=newLang;
+    localStorage.setItem("speedLang",lang);
+    SOURCES=getSources(lang);
+    source=localStorage.getItem("speedSource_"+lang)||"local";
+    if (!SOURCES[source]) source="local";
+    cat="news"; idx=0; onlineItem=null;
+    applyI18n(); renderLangMenu(); resetTimer(); renderAll();
+    closeLangMenu();
+    if (SOURCES[source]&&SOURCES[source].online) loadOnline();
+    else toast(T().toast.langChanged);
+  });
+}
+function openLangMenu(){ $("langWrap").classList.add("open"); }
+function closeLangMenu(){ $("langWrap").classList.remove("open"); }
+$("langBtn").onclick=e=>{e.stopPropagation();$("langWrap").classList.contains("open")?closeLangMenu():openLangMenu();};
+document.addEventListener("click",e=>{if(!$("langWrap").contains(e.target))closeLangMenu();});
+
+/* ================= 渲染 ================= */
+function renderTabs(){
+  const isOnline=SOURCES[source]&&SOURCES[source].online;
+  const keys=isOnline?["online"]:["news","story","essay","custom"];
+  $("tabs").innerHTML=keys.map(k=>
+    `<button class="tab ${((isOnline&&k==="online")||(!isOnline&&k===cat))?'active':''}" data-cat="${k}">${T().cats[k]}</button>`).join("");
+  document.querySelectorAll(".tab").forEach(t=>t.onclick=()=>{
+    if (running){ toast(T().toast.running); return; }
+    if (isOnline){ loadOnline(); return; }
+    cat=t.dataset.cat; idx=0; resetTimer(); renderMaterial();
+  });
+}
+function renderMaterial(){
+  const isOnline=SOURCES[source]&&SOURCES[source].online;
+  const isCustom=!isOnline&&cat==="custom";
+  $("presetView").style.display=isCustom?"none":"block";
+  $("customView").style.display=isCustom?"block":"none";
+  $("badge").textContent=SOURCES[source].name;
+  $("badge").className="badge"+(isOnline?" online":"");
+  $("nextBtn").style.display=isCustom?"none":"inline-block";
+  if (isCustom){
+    $("materialIndex").textContent="";
+    $("customText").value=localStorage.getItem("customText_"+lang)||"";
+    updateCharCount();
+  } else if (isOnline){
+    $("materialIndex").textContent="";
+    if (onlineItem){
+      $("materialTitle").textContent=onlineItem.title;
+      $("materialText").textContent=onlineItem.text;
+      updateCharCount();
+    } else loadOnline();
+  } else {
+    const lib=LIB[lang][cat]||LIB[lang].news;
+    idx=idx%lib.length;
+    $("materialIndex").textContent=`${idx+1} / ${lib.length}`;
+    $("materialTitle").textContent=lib[idx].title;
+    $("materialText").textContent=lib[idx].text;
+    updateCharCount();
+  }
+}
+function updateCharCount(){
+  const n=countChars(currentText());
+  if (lang==="en") $("charCount").textContent=`${n} ${n===1?"word":"words"}`;
+  else $("charCount").textContent=`${T().charUnit} ${n}`;
+  return n;
+}
+function renderAll(){ renderTabs(); renderMaterial(); renderHistory(); renderSettings(); }
+
+/* ================= 设置面板 ================= */
+function renderSettings(){
+  $("srcList").innerHTML=Object.entries(SOURCES).map(([k,s])=>
+    `<div class="src-item ${k===source?'active':''}" data-src="${k}">
+      <div class="src-radio"></div>
+      <div class="src-info">
+        <div class="src-name">${s.name} <span class="src-tag ${s.online?'online':''}">${s.tag}</span></div>
+        <div class="src-desc">${s.desc}</div>
+      </div>
+    </div>`).join("");
+  document.querySelectorAll(".src-item").forEach(el=>el.onclick=()=>{
+    if (running){ toast(T().toast.running); return; }
+    source=el.dataset.src;
+    localStorage.setItem("speedSource_"+lang,source);
+    if (source==="local"){
+      cat="news"; idx=0; onlineItem=null; resetTimer(); renderAll(); toast(T().toast.switched);
+    } else {
+      resetTimer(); cat="online"; onlineItem=null; renderTabs(); renderMaterial(); loadOnline();
+    }
+    closeSettings();
+  });
+}
+function openSettings(){ $("overlay").classList.add("show"); $("settingsPanel").classList.add("show"); $("settingsFab").classList.add("open"); }
+function closeSettings(){ $("overlay").classList.remove("show"); $("settingsPanel").classList.remove("show"); $("settingsFab").classList.remove("open"); }
+$("settingsFab").onclick=()=>$("settingsPanel").classList.contains("show")?closeSettings():openSettings();
+$("overlay").onclick=closeSettings;
+$("settingsClose").onclick=closeSettings;
+
+/* ================= 计时 ================= */
+function fmt(ms){
+  const t=Math.max(0,ms),m=Math.floor(t/60000),s=Math.floor((t%60000)/1000),d=Math.floor((t%1000)/100);
+  return `${String(m).padStart(2,"0")}:${String(s).padStart(2,"0")}.${d}`;
+}
+function tick(){ elapsed=Date.now()-startTime; $("timer").childNodes[0].nodeValue=fmt(elapsed); }
+function startTimer(){
+  if (running||loading) return;
+  if (countChars(currentText())===0){ toast(T().toast.empty); return; }
+  running=true; startTime=Date.now(); elapsed=0;
+  $("startBtn").disabled=true; $("stopBtn").disabled=false;
+  $("timer").classList.add("running"); $("blink").style.display="inline-block";
+  $("materialText").classList.add("running");
+  $("placeholder").style.display="none"; $("resultContent").style.display="none";
+  timerId=setInterval(tick,50);
+}
+function stopTimer(){
+  if (!running) return;
+  running=false; clearInterval(timerId);
+  elapsed=Date.now()-startTime;
+  $("startBtn").disabled=false; $("stopBtn").disabled=true;
+  $("timer").classList.remove("running"); $("blink").style.display="none";
+  $("materialText").classList.remove("running");
+  $("timer").childNodes[0].nodeValue=fmt(elapsed);
+  const chars=countChars(currentText()),sec=elapsed/1000;
+  const speed=sec>0?Math.round(chars/sec*60):0;
+  showResult(chars,sec,speed); addHistory(speed,chars,sec);
+}
+function resetTimer(){
+  running=false; clearInterval(timerId); elapsed=0;
+  $("startBtn").disabled=false; $("stopBtn").disabled=true;
+  $("timer").classList.remove("running"); $("blink").style.display="none";
+  $("materialText").classList.remove("running");
+  $("timer").childNodes[0].nodeValue="00:00.0";
+  $("placeholder").style.display="block"; $("resultContent").style.display="none";
+}
+function showResult(chars,sec,speed){
+  $("speedNum").textContent=speed;
+  const mins=Math.floor(sec/60),secs=Math.round(sec%60);
+  const sm={en:["m","s"],ja:["分","秒"],th:["นาที","วิ"],zh:["分","秒"]}[lang];
+  $("rTime").textContent=`${mins}${sm[0]} ${secs}${sm[1]}`;
+  $("rChars").textContent=lang==="en"?`${chars} ${chars===1?"word":"words"}`:`${chars} ${T().charUnit}`;
+  $("rPerSec").textContent=(chars/sec).toFixed(1);
+  const rate=T().rating.find(r=>speed<=r.max)||T().rating[T().rating.length-1];
+  $("rating").className="rating "+rate.cls;
+  $("rating").textContent=`${rate.label} · ${rate.tip}`;
+  $("resultContent").style.display="block";
+}
+
+/* ================= 记录 ================= */
+function addHistory(speed,chars,sec){
+  history.unshift({time:new Date().toLocaleString("zh-CN",{hour12:false}),lang,title:currentItem().title,chars,sec:Math.round(sec),speed});
+  history=history.slice(0,40);
+  localStorage.setItem("speedHistory",JSON.stringify(history));
+  renderHistory();
+}
+function renderHistory(){
+  $("historyBody").innerHTML=history.map((h,i)=>
+    `<tr>
+      <td style="color:var(--muted)">${h.time}</td>
+      <td>${h.title} <span style="font-size:10px;color:var(--faint);margin-left:4px">${LANGS[h.lang]?.code||h.lang||""}</span></td>
+      <td>${h.chars}</td>
+      <td>${Math.floor(h.sec/60)}:${String(h.sec%60).padStart(2,"0")}</td>
+      <td class="speed-cell">${h.speed}</td>
+      <td><button class="del-btn" data-i="${i}" title="Delete">✕</button></td>
+    </tr>`).join("");
+  $("historyCount").textContent=history.length?`（${history.length}）`:"";
+  $("emptyHistory").style.display=history.length?"none":"block";
+  document.querySelectorAll(".del-btn").forEach(b=>b.onclick=()=>{
+    history.splice(+b.dataset.i,1);
+    localStorage.setItem("speedHistory",JSON.stringify(history));
+    renderHistory();
+  });
+}
+
+/* ================= 交互 ================= */
+$("startBtn").onclick=startTimer;
+$("stopBtn").onclick=stopTimer;
+$("resetBtn").onclick=resetTimer;
+$("nextBtn").onclick=()=>{
+  if (running){ toast(T().toast.running); return; }
+  if (SOURCES[source]&&SOURCES[source].online){ loadOnline(); return; }
+  const lib=LIB[lang][cat]||LIB[lang].news;
+  idx=(idx+1)%lib.length; resetTimer(); renderMaterial();
+};
+$("customText").oninput=()=>{
+  localStorage.setItem("customText_"+lang,$("customText").value);
+  updateCharCount();
+  if (running) toast(T().toast.modified);
+};
+document.addEventListener("keydown",e=>{
+  if (e.code==="Space"&&!["INPUT","TEXTAREA","BUTTON"].includes(document.activeElement.tagName)){
+    e.preventDefault(); running?stopTimer():startTimer();
+  }
+  if (e.code==="Escape"){ closeSettings(); closeLangMenu(); }
+});
+let toastId;
+function toast(msg){
+  const t=$("toast"); t.textContent=msg; t.classList.add("show");
+  clearTimeout(toastId); toastId=setTimeout(()=>t.classList.remove("show"),2600);
+}
+
+/* ================= 初始化 ================= */
+applyI18n();
+renderAll();
+renderLangMenu();
+if (SOURCES[source]&&SOURCES[source].online) loadOnline();
+</script>
+</body>
+</html>

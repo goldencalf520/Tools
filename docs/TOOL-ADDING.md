@@ -1,0 +1,62 @@
+# 添加与扩展工具
+
+工具目录不依赖硬编码卡片。所有卡片都由 `public/data/tools.json` 驱动，页面从字段自动生成导航、搜索项、封面、状态和操作链接。
+
+## 最小字段
+
+```json
+{
+  "slug": "my-tool",
+  "name": "新工具",
+  "summary": "一句话说明它能做什么。",
+  "category": "内容创作",
+  "tags": ["写作", "小红书"],
+  "icon": "新",
+  "cover": "violet",
+  "mode": "local",
+  "href": "/tools/my-tool/",
+  "launchUrl": null,
+  "source": "public/tools/my-tool/app"
+}
+```
+
+必填值由 `scripts/catalog-validation.mjs` 校验；`slug` 仅使用小写字母、数字和连字符，并且唯一。`href` 固定在 `/tools/` 下，`source` 必须是项目内相对路径。
+
+## 选择运行模式
+
+### `local`
+
+适用于不需要服务器的 HTML/CSS/JavaScript 工具。放置原应用资源：
+
+```text
+public/tools/my-tool/
+├── index.html       # 工具壳页，包含返回目录链接
+└── app/
+    ├── index.html   # 原应用入口
+    └── ...          # CSS、脚本和静态资源
+```
+
+壳页可复用 `public/assets/tool-frame.css`。如果工具使用本机存储，写清楚数据只保存在浏览器且不会同步。
+
+本地工具通过同源 iframe 运行，且不使用 sandbox，因为多数原应用依赖 `localStorage`。因此仅接入你信任的源码：同源工具可以读取同一站点存储并访问嵌入页面。对不受信任的工具，请部署到独立 origin 并使用 `external` 模式，不要直接放进 `public/tools/`。
+
+### `external`
+
+适用于已经单独部署的服务。`href` 指向本仓库中的说明页，`launchUrl` 指向外部工具并且必须为 HTTPS。说明页应写明服务是否有账号、数据存储在哪里、当前链接失效时如何更新；主站不会替外部服务提供 API 或存储。
+
+### `self-hosted`
+
+适用于需要 Node 常驻进程、子进程、Playwright/Chromium、持久磁盘或长时间任务的项目。`launchUrl` 必须为 `null`，`href` 指向自托管说明页。说明页应列出运行版本、启动命令、访问保护、密钥与数据风险；不要把源码放到 `public/`。
+
+## 配色与测试
+
+`cover` 只接受：`violet`、`teal`、`amber`、`coral`、`cobalt`、`mint`、`rose`。如需新增配色，先在 `catalog-core.mjs` 的 allowlist 与 `catalog.css` 中添加，再增加相应测试。
+
+添加完卡片和页面后运行：
+
+```bash
+npm test
+npm run build
+```
+
+完整性校验会失败并指出缺失的本地入口、源码路径、非法 URL 或意外迁入的 `.env`、`data/`、`node_modules/`、`bin/`、压缩包。

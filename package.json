@@ -1,0 +1,13 @@
+{
+  "name": "xiaohongshu-tool-library",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Vercel-ready catalog for creator tools",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "test": "node --test tests/*.test.mjs",
+    "build": "node scripts/validate-catalog.mjs"
+  }
+}
