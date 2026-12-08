@@ -1,5 +1,6 @@
 'use strict';
 
+const API_BASE = '/_svc/video';
 const $ = (id) => document.getElementById(id);
 
 const els = {
@@ -176,7 +177,7 @@ async function refreshEngine() {
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), 15000);
   try {
-    const res = await fetch('/api/status', { cache: 'no-store', signal: controller.signal });
+    const res = await fetch(API_BASE + '/api/status', { cache: 'no-store', signal: controller.signal });
     const data = await res.json();
     renderEngine(data);
   } catch {
@@ -205,7 +206,7 @@ els.retryEngineBtn.addEventListener('click', async () => {
   els.enginePill.dataset.state = 'loading';
   els.engineText.textContent = '正在重新准备…';
   try {
-    await fetch('/api/engine/retry', { method: 'POST' });
+    await fetch(API_BASE + '/api/engine/retry', { method: 'POST' });
   } catch { /* ignore */ }
   startEngineWatch();
 });
@@ -249,7 +250,7 @@ async function loadInfo() {
   const cookie = localStorage.getItem(COOKIE_KEY) || '';
 
   try {
-    const res = await fetch('/api/info', {
+    const res = await fetch(API_BASE + '/api/info', {
       method: 'POST',
       headers: { 'content-type': 'application/json' },
       body: JSON.stringify({ url, cookie })
@@ -375,7 +376,7 @@ function stopPolling() {
 
 async function pollJob(id) {
   try {
-    const res = await fetch(`/api/jobs/${id}`, { cache: 'no-store' });
+    const res = await fetch(`${API_BASE}/api/jobs/${id}`, { cache: 'no-store' });
     if (!res.ok) {
       throw new Error('任务已过期');
     }
@@ -439,7 +440,7 @@ async function startDownload() {
   renderProgress({ state: 'running', percent: 0 });
 
   try {
-    const res = await fetch('/api/jobs', {
+    const res = await fetch(API_BASE + '/api/jobs', {
       method: 'POST',
       headers: { 'content-type': 'application/json' },
       body: JSON.stringify({
@@ -470,7 +471,7 @@ els.downloadBtn.addEventListener('click', startDownload);
 els.cancelBtn.addEventListener('click', async () => {
   if (!state.jobId) return;
   try {
-    await fetch(`/api/jobs/${state.jobId}/cancel`, { method: 'POST' });
+    await fetch(`${API_BASE}/api/jobs/${state.jobId}/cancel`, { method: 'POST' });
   } catch { /* ignore */ }
   stopPolling();
   state.jobId = null;

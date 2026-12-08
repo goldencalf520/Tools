@@ -616,7 +616,7 @@ function publicJob(job) {
     speed: job.speed,
     eta: job.eta,
     error: job.error,
-    file: job.file ? { name: job.file.name, size: job.file.size, url: `/api/jobs/${job.id}/file` } : null,
+    file: job.file ? { name: job.file.name, size: job.file.size, url: `${process.env.API_PREFIX || ''}/api/jobs/${job.id}/file` } : null,
     note: job.note || null
   };
 }

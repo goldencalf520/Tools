@@ -1,7 +1,8 @@
 const JSON_HEADERS = { "Content-Type": "application/json" };
+const API_BASE = "/_svc/ai";
 
 async function req(url, opts = {}) {
-  const res = await fetch(url, opts);
+  const res = await fetch(API_BASE + url, opts);
   if (!res.ok) {
     let msg = `${res.status} ${res.statusText}`;
     try {
@@ -49,7 +50,7 @@ export const api = {
     req("/api/xhs/validate", { method: "POST", headers: JSON_HEADERS, body: JSON.stringify(data) }),
 
   async xhsExport(data) {
-    const res = await fetch("/api/xhs/export", {
+    const res = await fetch(API_BASE + "/api/xhs/export", {
       method: "POST",
       headers: JSON_HEADERS,
       body: JSON.stringify(data),
@@ -68,14 +69,14 @@ export const api = {
   },
 
   async exportText(canvasId) {
-    const res = await fetch(`/api/canvas/${canvasId}/export`);
+    const res = await fetch(`${API_BASE}/api/canvas/${canvasId}/export`);
     if (!res.ok) throw new Error("导出失败");
     return res.text();
   },
 
   /** 发送消息并消费 SSE 流 */
   async streamMessage(cardId, text, handlers = {}) {
-    const res = await fetch(`/api/cards/${cardId}/messages`, {
+    const res = await fetch(`${API_BASE}/api/cards/${cardId}/messages`, {
       method: "POST",
       headers: JSON_HEADERS,
       body: JSON.stringify({ text }),

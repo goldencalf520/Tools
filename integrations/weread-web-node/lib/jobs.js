@@ -77,7 +77,7 @@ async function collectFiles(job, workDir) {
     if (job.formats.length && !job.formats.includes(SUFFIX_TO_FORMAT[ext])) continue;
     const stat = await fs.stat(path.join(outDir, name));
     if (!stat.isFile()) continue;
-    files.push({ name, size: stat.size, url: `/api/jobs/${job.id}/download/${encodeURIComponent(name)}` });
+    files.push({ name, size: stat.size, url: `${process.env.API_PREFIX || ''}/api/jobs/${job.id}/download/${encodeURIComponent(name)}` });
   }
   return files;
 }

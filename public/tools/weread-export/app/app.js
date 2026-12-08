@@ -21,8 +21,10 @@ const STATUS_TEXT = {
   cancelled: "已取消",
 };
 
+const API_BASE = '/_svc/weread';
+
 async function api(path, options = {}) {
-  const response = await fetch(path, options);
+  const response = await fetch(API_BASE + path, options);
   let data;
   try {
     data = await response.json();
@@ -150,7 +152,7 @@ function renderFiles(job) {
       list.appendChild(row);
     });
     $("zipBtn").classList.remove("hidden");
-    $("zipBtn").href = `/api/jobs/${job.id}/download/all`;
+    $("zipBtn").href = `${API_BASE}/api/jobs/${job.id}/download/all`;
     return;
   }
 
@@ -241,7 +243,7 @@ async function connectStream() {
     let watchdog = null;
     let terminal = false;
     try {
-      const res = await fetch(`/api/jobs/${encodeURIComponent(state.jobId)}/stream?after=${state.logCursor}`, {
+      const res = await fetch(`${API_BASE}/api/jobs/${encodeURIComponent(state.jobId)}/stream?after=${state.logCursor}`, {
         signal: controller.signal,
         cache: "no-store",
       });
