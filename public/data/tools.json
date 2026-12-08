@@ -8,9 +8,9 @@
       "tags": ["AI", "灵感", "对话", "小红书内容"],
       "icon": "想",
       "cover": "violet",
-      "mode": "external",
+      "mode": "local",
       "href": "/tools/ai-canvas/",
-      "launchUrl": "https://37lh2rbozpskgto3xd4.traesite.cn",
+      "launchUrl": null,
       "source": "integrations/ai-canvas"
     },
     {
@@ -60,9 +60,9 @@
       "tags": ["视频", "音频", "小红书", "B站"],
       "icon": "影",
       "cover": "amber",
-      "mode": "external",
+      "mode": "local",
       "href": "/tools/video-downloader/",
-      "launchUrl": "https://37l9oowp2au0t8y13br.traesite.cn",
+      "launchUrl": null,
       "source": "integrations/video-link-downloader"
     },
     {
@@ -70,10 +70,10 @@
       "name": "微信读书导出",
       "summary": "将个人有权阅读的书籍整理为笔记与文件。",
       "category": "阅读与整理",
-      "tags": ["微信读书", "EPUB", "Markdown", "自托管"],
+      "tags": ["微信读书", "EPUB", "Markdown", "独立服务"],
       "icon": "读",
       "cover": "cobalt",
-      "mode": "self-hosted",
+      "mode": "local",
       "href": "/tools/weread-export/",
       "launchUrl": null,
       "source": "integrations/weread-web-node"

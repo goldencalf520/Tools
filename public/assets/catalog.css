@@ -178,6 +178,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visib
 .tool-status.mode-local { color: var(--green); }
 .tool-status.mode-external { color: var(--amber); }
 .tool-status.mode-self-hosted { color: #756b80; }
+.tool-status.mode-service { color: var(--amber); }
 .tool-summary { min-height: 40px; margin: 10px 0 12px; color: var(--muted); font-size: 12px; line-height: 1.65; }
 .tool-tags { display: flex; flex-wrap: wrap; gap: 6px; min-height: 24px; }
 .tool-tag { display: inline-flex; align-items: center; min-height: 23px; padding: 0 8px; border: 1px solid var(--line); border-radius: 7px; background: rgba(23,35,29,.025); color: var(--muted); font-size: 10px; white-space: nowrap; }

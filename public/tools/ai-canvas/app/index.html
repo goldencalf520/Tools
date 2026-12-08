@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1" />
+<title>思维画布 · Canvas</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='8' fill='%237c8cff'/><circle cx='16' cy='16' r='5' fill='%230a0b10'/></svg>" />
+<link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+<div id="app">
+  <div id="viewport">
+    <div id="grid"></div>
+    <div id="vignette"></div>
+    <div id="world">
+      <svg id="edges" xmlns="http://www.w3.org/2000/svg"></svg>
+    </div>
+
+    <div id="empty">
+      <div class="empty-inner">
+        <div class="empty-mark"></div>
+        <h2>想法不该只有一条线</h2>
+        <p>每张卡片装一件事。想到别处去，就从这里长一张新的。</p>
+        <div class="empty-actions">
+          <button class="btn primary" id="btn-first">写下第一个想法</button>
+          <button class="btn ghost" id="btn-demo">载入示例画布</button>
+        </div>
+        <div class="empty-tip">双击空白处也可以新建卡片</div>
+      </div>
+    </div>
+  </div>
+
+  <header id="topbar">
+    <div class="brand">
+      <span class="brand-dot"></span>
+      <input id="canvas-title" value="我的思考画布" spellcheck="false" />
+    </div>
+    <div class="top-actions">
+      <span id="provider-badge" class="badge" title="未配置模型密钥，当前使用本地模拟回复">引擎就绪 · 模拟</span>
+      <button class="tool-btn" id="btn-xhs" title="小红书内容工作台">
+        <i></i><span>小红书</span>
+      </button>
+      <button class="icon-btn" id="btn-search" title="搜索卡片 (⌘K)">
+        <svg viewBox="0 0 16 16" width="14" height="14"><circle cx="7" cy="7" r="4.6" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M10.5 10.5L14 14" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>
+      </button>
+      <button class="icon-btn" id="btn-export" title="导出为 Markdown">
+        <svg viewBox="0 0 16 16" width="14" height="14"><path d="M8 2v8m0 0l-3-3m3 3l3-3M3 12.5h10" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <div id="hintbar">
+    <span><kbd>双击</kbd> 新建</span>
+    <span><kbd>拖动</kbd> 圆点延伸分支</span>
+    <span><kbd>⌘K</kbd> 搜索</span>
+    <span><kbd>滚轮</kbd> 缩放</span>
+  </div>
+
+  <div id="zoomctl">
+    <button id="z-new" class="wide">＋ 卡片</button>
+    <button id="z-out">−</button>
+    <span id="z-lvl">100%</span>
+    <button id="z-in">＋</button>
+    <button id="z-fit" title="适应画布">⤢</button>
+  </div>
+
+  <aside id="panel" aria-hidden="true">
+    <div id="panel-head">
+      <div class="panel-top">
+        <div class="crumb" id="crumb"></div>
+        <button id="panel-close" title="关闭 (Esc)">×</button>
+      </div>
+      <div id="panel-title" contenteditable="false" spellcheck="false"></div>
+      <div id="panel-meta"></div>
+    </div>
+    <div id="panel-body"></div>
+    <div id="panel-foot">
+      <div class="composer">
+        <textarea id="input" rows="1" placeholder="在这张卡片里继续想…"></textarea>
+        <div class="composer-row">
+          <span class="tip">Enter 发送 · Shift+Enter 换行</span>
+          <button id="send" disabled>发送</button>
+        </div>
+      </div>
+    </div>
+  </aside>
+
+  <div id="palette" aria-hidden="true">
+    <div class="palette-box">
+      <input id="palette-input" placeholder="搜索卡片标题或对话内容…" spellcheck="false" />
+      <div id="palette-results"></div>
+      <div class="palette-foot"><span>↑↓ 选择</span><span>Enter 跳转</span><span>Esc 关闭</span></div>
+    </div>
+  </div>
+
+  <div id="xhs" aria-hidden="true">
+    <div class="xhs-box">
+      <header class="xhs-head">
+        <div>
+          <div class="xhs-kicker">小红书内容工厂</div>
+          <h3>从功能点，到可直接发布的 4 图 + 文案</h3>
+        </div>
+        <div class="xhs-head-actions">
+          <span id="xhs-status" class="xhs-status">准备中</span>
+          <button id="xhs-close" title="关闭">×</button>
+        </div>
+      </header>
+
+      <div class="xhs-main">
+        <aside class="xhs-side">
+          <label class="xhs-label">入口地址</label>
+          <input id="xhs-entry" class="xhs-input" spellcheck="false" placeholder="https://你的域名" />
+          <div class="xhs-tip">发布前换成公开域名，正文 / 置顶 / 封面三处同步</div>
+
+          <label class="xhs-label">标题方案</label>
+          <div id="xhs-titles" class="xhs-titles"></div>
+
+          <label class="xhs-label">实测功能点 <span id="xhs-count" class="xhs-count"></span></label>
+          <div id="xhs-features" class="xhs-features"></div>
+
+          <button id="xhs-generate" class="btn primary xhs-generate">生成内容</button>
+        </aside>
+
+        <section class="xhs-stage">
+          <div id="xhs-tabs" class="xhs-tabs"></div>
+          <div id="xhs-viewport" class="xhs-viewport">
+            <iframe id="xhs-iframe" width="1080" height="1440" sandbox="" title="配图预览"></iframe>
+            <pre id="xhs-copy" class="xhs-copy" hidden title="点击复制文案"></pre>
+          </div>
+          <div id="xhs-checks" class="xhs-checks"></div>
+        </section>
+      </div>
+
+      <footer class="xhs-foot">
+        <div id="xhs-verdict" class="xhs-verdict">—</div>
+        <div class="xhs-foot-actions">
+          <button id="xhs-validate" class="btn ghost">重新校验</button>
+          <button id="xhs-export" class="btn primary" disabled>导出 ZIP</button>
+        </div>
+      </footer>
+    </div>
+  </div>
+
+  <div id="toast"></div>
+</div>
+<script type="module" src="./js/app.js"></script>
+</body>
+</html>

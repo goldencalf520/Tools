@@ -8,6 +8,7 @@ node_modules/
 !**/.env.example
 .vercel/
 .superpowers/
+.workbuddy/
 .DS_Store
 *.zip
 integrations/**/data/

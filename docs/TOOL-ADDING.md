@@ -42,13 +42,15 @@ public/tools/my-tool/
 
 本地工具通过同源 iframe 运行，且不使用 sandbox，因为多数原应用依赖 `localStorage`。因此仅接入你信任的源码：同源工具可以读取同一站点存储并访问嵌入页面。对不受信任的工具，请部署到独立 origin 并使用 `external` 模式，不要直接放进 `public/tools/`。
 
+### `local`（含独立服务界面）
+
+适用于纯浏览器工具，也适用于前端可嵌入、但需要独立后端才能完成实际操作的工具。两种情况都把应用资源放到 `public/tools/<slug>/app/`，壳页用 iframe 加载 `./app/index.html`。
+
+对于需要独立后端的项目，原前端副本来自 `integrations/<slug>/`，需要把绝对路径改为相对路径（例如 `/styles.css` → `./styles.css`）。工具记录的 `mode` 用 `local`，`launchUrl` 为 `null`，`source` 指向 `integrations/<slug>/`；目录卡片会显示「独立服务界面」。壳页保留一条简短提示说明后端依赖与凭据风险，但不要再放整段安装命令。
+
 ### `external`
 
-适用于已经单独部署的服务。`href` 指向本仓库中的说明页，`launchUrl` 指向外部工具并且必须为 HTTPS。说明页应写明服务是否有账号、数据存储在哪里、当前链接失效时如何更新；主站不会替外部服务提供 API 或存储。
-
-### `self-hosted`
-
-适用于需要 Node 常驻进程、子进程、Playwright/Chromium、持久磁盘或长时间任务的项目。`launchUrl` 必须为 `null`，`href` 指向自托管说明页。说明页应列出运行版本、启动命令、访问保护、密钥与数据风险；不要把源码放到 `public/`。
+适用于只提供外链、不嵌入界面的服务。`href` 指向本仓库中的说明页，`launchUrl` 指向外部工具并且必须为 HTTPS。说明页应写明服务是否有账号、数据存储在哪里、当前链接失效时如何更新；主站不会替外部服务提供 API 或存储。
 
 ## 配色与测试
 

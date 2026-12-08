@@ -136,6 +136,8 @@ test('getLaunchHref sends external tools to their configured URL and local tools
 
 test('getToolStatus explains which tools run locally, externally, or need self-hosting', () => {
   assert.equal(getToolStatus({ mode: 'local' }), '浏览器可用');
+  assert.equal(getToolStatus({ mode: 'local', source: 'public/tools/voice-speed/app' }), '浏览器可用');
+  assert.equal(getToolStatus({ mode: 'local', source: 'integrations/ai-canvas' }), '独立服务界面');
   assert.equal(getToolStatus({ mode: 'external' }), '独立在线版');
   assert.equal(getToolStatus({ mode: 'self-hosted' }), '需要自托管');
 });
@@ -151,6 +153,16 @@ test('getToolCardModel describes a local tool without opening a new tab', () => 
     detailsHref: null,
     isFavorite: false,
   });
+});
+
+test('getToolCardModel marks an embedded service page without a new tab', () => {
+  const service = { ...tools[0], mode: 'local', source: 'integrations/ai-canvas', launchUrl: null };
+  const model = getToolCardModel(service);
+  assert.equal(model.href, '/tools/caption-maker/');
+  assert.equal(model.target, null);
+  assert.equal(model.actionLabel, '打开工具');
+  assert.equal(model.statusLabel, '独立服务界面');
+  assert.equal(model.statusClass, 'mode-service');
 });
 
 test('getToolCardModel opens HTTPS external services in a safe new tab', () => {

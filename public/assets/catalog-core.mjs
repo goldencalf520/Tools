@@ -77,7 +77,10 @@ export function getLaunchHref(tool) {
 }
 
 export function getToolStatus(tool) {
-  if (tool?.mode === 'local') return '浏览器可用';
+  if (tool?.mode === 'local') {
+    const source = typeof tool?.source === 'string' ? tool.source : '';
+    return source.startsWith('integrations/') ? '独立服务界面' : '浏览器可用';
+  }
   if (tool?.mode === 'external') return '独立在线版';
   return '需要自托管';
 }
@@ -85,6 +88,8 @@ export function getToolStatus(tool) {
 export function getToolCardModel(tool, { isFavorite = false } = {}) {
   const href = getLaunchHref(tool);
   const external = tool?.mode === 'external' && href.startsWith('https://');
+  const source = typeof tool?.source === 'string' ? tool.source : '';
+  const isService = tool?.mode === 'local' && source.startsWith('integrations/');
   const actionLabel = tool?.mode === 'local'
     ? '打开工具'
     : tool?.mode === 'external'
@@ -97,7 +102,7 @@ export function getToolCardModel(tool, { isFavorite = false } = {}) {
     rel: external ? 'noopener noreferrer' : null,
     actionLabel,
     statusLabel: getToolStatus(tool),
-    statusClass: `mode-${tool?.mode || 'self-hosted'}`,
+    statusClass: isService ? 'mode-service' : `mode-${tool?.mode || 'self-hosted'}`,
     detailsHref: tool?.mode === 'external' && typeof tool.href === 'string' ? tool.href : null,
     isFavorite: Boolean(isFavorite),
   };

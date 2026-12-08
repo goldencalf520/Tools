@@ -13,6 +13,18 @@ const routeSpecs = [
     slug: 'neon-clash',
     files: ['app/index.html', 'app/og-cover.png'],
   },
+  {
+    slug: 'ai-canvas',
+    files: ['app/index.html', 'app/styles.css', 'app/js/app.js', 'app/js/api.js'],
+  },
+  {
+    slug: 'video-downloader',
+    files: ['app/index.html', 'app/style.css', 'app/app.js'],
+  },
+  {
+    slug: 'weread-export',
+    files: ['app/index.html', 'app/style.css', 'app/app.js'],
+  },
 ];
 
 function projectPath(path) {
@@ -57,31 +69,33 @@ test('Neon Clash source and lockfile are included for future rebuilds', () => {
 const serviceRoutes = [
   {
     slug: 'ai-canvas',
-    text: ['独立服务', 'https://37lh2rbozpskgto3xd4.traesite.cn', 'Vercel'],
+    text: ['独立 Node 服务', 'https://37lh2rbozpskgto3xd4.traesite.cn'],
     sourceFiles: ['server.js', 'lib/llm.js', 'web/index.html'],
     sourceRoot: 'integrations/ai-canvas',
   },
   {
     slug: 'video-downloader',
-    text: ['独立服务', 'https://37l9oowp2au0t8y13br.traesite.cn', '仅供个人'],
+    text: ['独立 Node 服务', 'https://37l9oowp2au0t8y13br.traesite.cn', '仅供个人'],
     sourceFiles: ['server.js', 'public/app.js', 'youtube-downloader-vercel/api/download.js', 'youtube-downloader-vercel/lib/ytdlp.js'],
     sourceRoot: 'integrations/video-link-downloader',
   },
   {
     slug: 'weread-export',
-    text: ['自托管', 'WEREAD_ACCESS_PASSWORD', 'Cookie', 'Playwright'],
+    text: ['独立 Node 服务', 'Playwright', 'Cookie'],
     sourceFiles: ['server.js', 'lib/jobs.js', 'public/index.html', 'tests/run.js'],
     sourceRoot: 'integrations/weread-web-node',
   },
 ];
 
 for (const spec of serviceRoutes) {
-  test(`${spec.slug} has an honest integration page and its source is included`, () => {
+  test(`${spec.slug} opens the embedded UI and keeps its backend source`, () => {
     const page = projectPath(`public/tools/${spec.slug}/index.html`);
-    assert.ok(existsSync(page), `missing guide page: ${page}`);
+    assert.ok(existsSync(page), `missing tool page: ${page}`);
     const html = readFileSync(page, 'utf8');
     for (const phrase of spec.text) assert.ok(html.includes(phrase), `missing disclosure: ${phrase}`);
     assert.match(html, /金牛工作台/);
+    assert.match(html, /class="tool-frame"/);
+    assert.doesNotMatch(html, /npm install|npx playwright install|WEREAD_ACCESS_PASSWORD='/);
     for (const file of spec.sourceFiles) {
       assert.ok(existsSync(projectPath(`${spec.sourceRoot}/${file}`)), `missing source: ${file}`);
     }

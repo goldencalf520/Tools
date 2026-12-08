@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>微信读书全书导出 · 网页版</title>
+  <link rel="stylesheet" href="./style.css" />
+</head>
+<body>
+  <header class="site-header">
+    <div class="wrap header-inner">
+      <div>
+        <h1>📚 微信读书全书导出</h1>
+        <p class="subtitle">传入网页端 Cookie，在浏览器里完成抓取与 PDF / EPUB / Markdown 导出</p>
+      </div>
+      <div class="header-badges">
+        <span class="badge badge-green" id="modeBadge">本地运行</span>
+        <span class="badge">Cookie 仅存内存</span>
+        <span class="badge" id="version">v1.0.0</span>
+      </div>
+    </div>
+  </header>
+
+  <main class="wrap layout">
+    <section class="card form-card">
+      <h2>新建导出任务</h2>
+      <p class="hint">任务在服务端串行执行，避免触发微信读书频控。请妥善保管访问密码与 Cookie。</p>
+
+      <form id="jobForm">
+        <label for="bookInput">书籍链接或 ID</label>
+        <input id="bookInput" name="bookInput" type="text" required
+               placeholder="https://weread.qq.com/web/reader/3b132980813ab94eeg013129"
+               autocomplete="off" />
+        <p class="field-hint">支持整条阅读页链接、分享链接，或纯书籍 ID。</p>
+
+        <label for="cookieInput">网页端 Cookie</label>
+        <textarea id="cookieInput" name="cookieInput" rows="6" required
+                  placeholder="wr_vid=xxxx; wr_skey=yyyy; wr_rt=zzzz; ..."></textarea>
+        <div class="cookie-actions">
+          <button type="button" id="checkCookieBtn" class="btn btn-mini">检查 Cookie 格式</button>
+          <span id="cookieCheck" class="cookie-check"></span>
+        </div>
+        <p class="field-hint">
+          在 <a href="https://weread.qq.com" target="_blank" rel="noopener">weread.qq.com</a>
+          登录 → F12 打开开发者工具 → Network → 刷新页面 → 任选一条请求 →
+          Request Headers 中复制完整的 <code>Cookie</code> 值。
+          也支持浏览器插件导出的 JSON / Netscape 格式。
+        </p>
+
+        <div id="passwordField" class="hidden">
+          <label for="passwordInput">访问密码</label>
+          <input id="passwordInput" type="password" autocomplete="current-password" />
+        </div>
+
+        <fieldset>
+          <legend>导出格式</legend>
+          <div class="checkbox-row">
+            <label class="checkbox"><input type="checkbox" name="format" value="pdf" checked /> 精排 PDF</label>
+            <label class="checkbox"><input type="checkbox" name="format" value="epub" checked /> 标准 EPUB</label>
+            <label class="checkbox"><input type="checkbox" name="format" value="md" checked /> Markdown 笔记</label>
+          </div>
+        </fieldset>
+
+        <label class="checkbox"><input type="checkbox" id="forceInput" /> 强制重新抓取（忽略已有进度）</label>
+        <p class="field-hint">同一本书再次提交会复用已抓章节；勾选后会先清空该书的历史进度再重新抓取。</p>
+
+        <div class="actions">
+          <button type="submit" id="submitBtn" class="btn btn-primary">开始导出</button>
+        </div>
+      </form>
+
+      <div class="notice">
+        <strong>使用须知</strong>
+        <p>仅对你本人合法拥有阅读权限的书籍使用；导出内容仅供个人学习与笔记整理，请勿传播或商用。
+        Cookie 含账号凭证，请不要把本服务暴露到公网，也不要把 Cookie 发给他人。</p>
+      </div>
+    </section>
+
+    <section class="card status-card">
+      <div class="status-head">
+        <h2>任务进度</h2>
+        <div class="status-actions">
+          <button type="button" id="cancelBtn" class="btn btn-mini btn-danger hidden">取消任务</button>
+          <span id="statusPill" class="pill pill-idle">空闲</span>
+        </div>
+      </div>
+
+      <div class="progress-wrap">
+        <div class="progress-bar"><div id="progressFill" class="progress-fill"></div></div>
+        <span id="progressText">0%</span>
+      </div>
+
+      <div class="meta-grid">
+        <div class="meta-wide"><span class="meta-label">书名</span><span id="metaTitle" class="meta-value">—</span></div>
+        <div><span class="meta-label">书籍 ID</span><span id="metaBook" class="meta-value">—</span></div>
+        <div><span class="meta-label">凭证摘要</span><span id="metaCookie" class="meta-value">—</span></div>
+        <div><span class="meta-label">当前阶段</span><span id="metaStage" class="meta-value">—</span></div>
+        <div><span class="meta-label">任务编号</span><span id="metaId" class="meta-value">—</span></div>
+      </div>
+
+      <div class="console-head">
+        <span>运行日志</span>
+        <button type="button" id="clearLogBtn" class="btn btn-mini">清空显示</button>
+      </div>
+      <div class="console-wrap">
+        <div id="console" class="console" aria-live="polite">
+          <div class="log-line log-info">[系统] 等待任务提交…</div>
+        </div>
+        <button type="button" id="backToLatest" class="back-latest hidden">↓ 回到最新</button>
+      </div>
+
+      <div class="download-section">
+        <div class="download-head">
+          <h3>导出文件</h3>
+          <button type="button" id="zipBtn" class="btn btn-mini hidden">下载全部 (ZIP)</button>
+        </div>
+        <div id="fileList" class="file-list">
+          <p class="empty">任务完成后，文件会出现在这里。</p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <section class="wrap history-section card">
+    <div class="download-head"><h2>最近任务</h2><button id="refreshHistory" class="btn btn-mini">刷新</button></div>
+    <div id="historyList" class="history-list"></div>
+  </section>
+
+  <footer class="wrap footer">
+    基于 <a href="https://github.com/WANGXIN-567/weread-book-exporter" target="_blank" rel="noopener">weread-book-exporter</a>
+    改造的本地网页版 · 仅用于个人学习
+  </footer>
+
+  <script src="./app.js"></script>
+</body>
+</html>
